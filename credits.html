@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>출처와 라이선스</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;800&display=swap');
+body{font-family:'Nanum Myeongjo',serif;background:#f5f5f0;color:#2c2c2c;margin:0;padding:16px;line-height:1.7}
+main{max-width:720px;margin:0 auto;background:#fff;border:1px solid #d6d3d1;border-radius:12px;padding:24px}
+h1{margin-top:0}h2{font-size:1.1rem;border-bottom:1px solid #e7e5e4;padding-bottom:4px}
+a{color:#1d4ed8}button{font:inherit;font-weight:800;min-height:44px;padding:8px 20px;border-radius:10px;border:0;background:#78350f;color:#fff}
+</style>
+</head>
+<body>
+<main>
+<button id="back">← 게임으로</button>
+<h1>출처와 라이선스</h1>
+<h2>그림</h2>
+<p>게임 속 배경과 인물·물건 그림: 출처를 확인하는 중입니다.</p>
+<h2>소리·음악</h2>
+<p>쓰지 않았습니다.</p>
+<h2>글꼴</h2>
+<p>나눔명조 (Nanum Myeongjo) · © NHN Corporation · SIL Open Font License 1.1 ·
+<a href="https://fonts.google.com/specimen/Nanum+Myeongjo" target="_blank" rel="noopener">원본</a></p>
+<h2>프로그램 라이브러리</h2>
+<p>Tailwind CSS · © Tailwind Labs, Inc. · MIT License ·
+<a href="https://tailwindcss.com" target="_blank" rel="noopener">원본</a></p>
+<h2>게임 코드</h2>
+<p>태극기와 명예의 전당 그림은 코드로 직접 그립니다.</p>
+<p><a href="THIRD-PARTY-NOTICES.txt">라이선스 전문 보기</a></p>
+<p><small>Created by gamtudyssam using AI</small></p>
+</main>
+<script>
+document.getElementById('back').addEventListener('click', () => {
+    window.close();
+    setTimeout(() => { history.length > 1 ? history.back() : location.href = 'index.html'; }, 200);
+});
+</script>
+</body>
+</html>
