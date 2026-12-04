@@ -1125,6 +1125,18 @@
         </div>
     </div>
 
+    <!-- 책갈피 복습 문제 -->
+    <div id="quiz-overlay" class="hidden fixed inset-0 bg-black/85 z-[12500] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-stone-100 rounded-2xl shadow-2xl max-w-xl w-full p-5 text-stone-800 text-center space-y-3">
+            <h2 class="text-2xl font-extrabold">📜 복습 문제</h2>
+            <p class="break-keep">먼저 일어난 일부터 차례대로 눌러 주세요.</p>
+            <div id="quiz-cards" class="space-y-2"></div>
+            <p id="quiz-result" class="font-bold text-red-600 break-keep"></p>
+            <button id="quiz-cancel" onclick="closeCheckpointQuiz()" class="min-h-[48px] px-6 rounded-xl bg-stone-600 text-white font-bold">닫기</button>
+            <button id="quiz-restart" onclick="restartAfterQuiz()" class="hidden min-h-[48px] px-6 rounded-xl bg-amber-700 text-white font-bold">처음부터 시작하기</button>
+        </div>
+    </div>
+
     <!-- 토스트 메시지 -->
     <div id="toast" class="toast">칭호 획득!</div>
 
@@ -1196,7 +1208,7 @@
         역사의 선택: 광복을 향해서 · <span id="app-credit"></span> · <a href="credits.html" target="_blank" rel="noopener" class="underline inline-block py-3 px-2">출처와 라이선스</a>
 
     <script>
-        const VERSION = '0.032';
+        const VERSION = '0.033';
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('app-credit').textContent = `Created by gamtudyssam using AI · ${VERSION}`;
         });
@@ -5334,15 +5346,136 @@
             renderScene('start');
         }
 
+        // --- 조선 시작 책갈피 ---
+        // 처음부터 조선까지 오면 1개를 얻고, 한 번 쓰면 사라진다. 쓰려면 앞 시대 사건 3개를 순서대로 맞혀야 한다.
+        // 책갈피를 쓴 도전은 명예의 전당 등록 횟수에 들어가지 않는다.
+        const CHECKPOINT_KEY = 'korean_history_checkpoint_joseon';
+        const CHECKPOINT_SCENE = 'joseon_wihwado';
+        const CHECKPOINT_TURN = 17;   // 조선 앞까지의 정사 장면 수
+        let runUsedCheckpoint = false;
+        let quizCards = null;         // 답하기 전에는 같은 문제를 다시 보여 준다
+        let quizPicked = [];
+
+        const QUIZ_EVENTS = [
+            { year: -2333, label: '단군왕검이 고조선을 세움', when: '기원전 2333년' },
+            { year: -37, label: '주몽이 고구려를 세움', when: '기원전 37년' },
+            { year: 370, label: '백제 근초고왕의 전성기', when: '4세기' },
+            { year: 400, label: '광개토대왕이 영토를 크게 넓힘', when: '4세기 말~5세기 초' },
+            { year: 612, label: '을지문덕의 살수 대첩', when: '612년' },
+            { year: 676, label: '신라가 당을 몰아내고 삼국을 통일함', when: '676년' },
+            { year: 698, label: '대조영이 발해를 세움', when: '698년' },
+            { year: 936, label: '고려가 후삼국을 통일함', when: '936년' },
+            { year: 993, label: '서희의 외교 담판', when: '993년' },
+            { year: 1019, label: '강감찬의 귀주 대첩', when: '1019년' },
+            { year: 1107, label: '윤관이 별무반으로 여진을 정벌함', when: '1107년' },
+            { year: 1270, label: '삼별초의 항쟁', when: '1270년' },
+            { year: 1356, label: '공민왕의 개혁', when: '1356년' }
+        ];
+
+        function hasCheckpoint() {
+            try { return localStorage.getItem(CHECKPOINT_KEY) === '1'; } catch (e) { return false; }
+        }
+        function setCheckpoint(on) {
+            try { on ? localStorage.setItem(CHECKPOINT_KEY, '1') : localStorage.removeItem(CHECKPOINT_KEY); } catch (e) {}
+        }
+
+        function addCheckpointButton(choicesDiv) {
+            const btn = document.createElement('button');
+            btn.id = 'checkpoint-btn';
+            btn.className = 'w-full py-4 px-6 rounded-lg font-bold text-lg text-left btn-card btn-special break-keep min-h-[64px]';
+            btn.textContent = '📜 조선 시작 책갈피 쓰기 (한 번만 · 복습 문제를 맞혀야 해요)';
+            btn.addEventListener('click', openCheckpointQuiz);
+            choicesDiv.appendChild(btn);
+        }
+
+        function openCheckpointQuiz() {
+            if (!quizCards) {
+                // 시대를 셋으로 나눠 하나씩 뽑아, 너무 가까운 사건끼리 나오지 않게 한다
+                const pick = (from, to) => QUIZ_EVENTS[from + Math.floor(Math.random() * (to - from))];
+                quizCards = shuffleArray([pick(0, 4), pick(4, 8), pick(8, 13)]);
+            }
+            quizPicked = [];
+            document.getElementById('quiz-result').textContent = '';
+            document.getElementById('quiz-restart').classList.add('hidden');
+            document.getElementById('quiz-cancel').classList.remove('hidden');
+            renderQuizCards(false);
+            document.getElementById('quiz-overlay').classList.remove('hidden');
+        }
+
+        function renderQuizCards(answered) {
+            const box = document.getElementById('quiz-cards');
+            box.innerHTML = '';
+            const cards = answered ? [...quizCards].sort((a, b) => a.year - b.year) : quizCards;
+            cards.forEach((card, i) => {
+                const order = answered ? i + 1 : quizPicked.indexOf(card) + 1;
+                const btn = document.createElement('button');
+                btn.className = 'w-full min-h-[56px] px-4 py-3 rounded-xl border-2 text-left text-lg font-bold break-keep flex items-center gap-3 ' +
+                    (order ? 'border-amber-600 bg-amber-50' : 'border-stone-300 bg-white');
+                btn.innerHTML = `<span class="w-8 h-8 shrink-0 rounded-full bg-stone-800 text-white flex items-center justify-center">${order || '?'}</span>` +
+                    `<span>${card.label}${answered ? ` <span class="text-sm text-stone-500">(${card.when})</span>` : ''}</span>`;
+                btn.disabled = answered;
+                btn.addEventListener('click', () => pickQuizCard(card));
+                box.appendChild(btn);
+            });
+        }
+
+        function pickQuizCard(card) {
+            const at = quizPicked.indexOf(card);
+            if (at >= 0) quizPicked.splice(at, 1);   // 다시 누르면 취소
+            else quizPicked.push(card);
+            renderQuizCards(false);
+            if (quizPicked.length === quizCards.length) checkQuiz();
+        }
+
+        function checkQuiz() {
+            const correct = quizPicked.every((c, i) => i === 0 || quizPicked[i - 1].year < c.year);
+            setCheckpoint(false);   // 맞든 틀리든 책갈피는 한 번만
+            if (correct) {
+                quizCards = null;
+                closeCheckpointQuiz();
+                runUsedCheckpoint = true;
+                turnCount = CHECKPOINT_TURN;
+                showToast('📜 정답! 조선 시작부터 이어 갑니다.');
+                renderScene(CHECKPOINT_SCENE);
+                return;
+            }
+            renderQuizCards(true);
+            quizCards = null;
+            document.getElementById('quiz-result').textContent = '아쉬워요! 위가 바른 순서예요. 책갈피는 사라졌어요.';
+            document.getElementById('quiz-cancel').classList.add('hidden');
+            document.getElementById('quiz-restart').classList.remove('hidden');
+        }
+
+        function closeCheckpointQuiz() {
+            document.getElementById('quiz-overlay').classList.add('hidden');
+        }
+
+        function restartAfterQuiz() {
+            closeCheckpointQuiz();
+            renderScene('start');
+        }
+
         let turnCount = 0;
 
         function renderScene(sceneId) {
+            // 처음부터 시작하면 새 도전
+            if (sceneId === 'start') {
+                turnCount = 0;
+                runUsedCheckpoint = false;
+            }
+            if (sceneId === CHECKPOINT_SCENE && !runUsedCheckpoint && !hasCheckpoint()) {
+                setCheckpoint(true);
+                showToast('📜 조선 시작 책갈피를 얻었어요!');
+            }
             // 진엔딩 체크 및 해금
             if (sceneId === 'liberation_day') {
                 localStorage.setItem('korean_history_true_ending', 'true');
-                // 트루엔딩 클리어 횟수 증가
-                const trueEndingCount = parseInt(localStorage.getItem('korean_history_true_ending_count') || '0');
-                localStorage.setItem('korean_history_true_ending_count', (trueEndingCount + 1).toString());
+                // 트루엔딩 클리어 횟수 증가 (처음부터 광복까지 간 도전만 태극기 등록 기회를 준다)
+                if (!runUsedCheckpoint) {
+                    const trueEndingCount = parseInt(localStorage.getItem('korean_history_true_ending_count') || '0');
+                    localStorage.setItem('korean_history_true_ending_count', (trueEndingCount + 1).toString());
+                    setCheckpoint(false);
+                }
             }
             // 미니게임 버튼 노출 여부 체크
             if (localStorage.getItem('korean_history_true_ending') === 'true') {
@@ -5460,6 +5593,12 @@
                 
                 choicesDiv.appendChild(btn);
             });
+
+            if (sceneId === 'start' && hasCheckpoint()) addCheckpointButton(choicesDiv);
+            if (sceneId === 'liberation_day' && runUsedCheckpoint) {
+                document.getElementById('scene-desc').insertAdjacentHTML('beforeend',
+                    '<br><br><b>책갈피를 쓴 도전은 태극기에 이름을 올릴 수 없어요. 처음부터 광복까지 도전해 보세요!</b>');
+            }
         }
 
         function showChoiceResult(choice, currentScene, nextId) {
