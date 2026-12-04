@@ -115,3 +115,9 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+============================================================
+Sound effects: Kenney (www.kenney.nl) - CC0 1.0 Universal
+============================================================
+Interface Sounds, Music Jingles, RPG Audio. Created/distributed by Kenney.
+License: Creative Commons Zero (CC0) http://creativecommons.org/publicdomain/zero/1.0/
