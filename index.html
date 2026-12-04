@@ -141,7 +141,10 @@
             z-index: 9999; /* 최상위 레이어 */
             touch-action: none;
         }
+        #title-modal { z-index: 15000; } /* 미니게임 화면 위에 칭호 창 */
         .defense-frame {
+            display: flex;
+            flex-direction: column;
             width: min(1200px, 96vw) !important;
             height: min(820px, 92dvh) !important;
         }
@@ -1130,13 +1133,13 @@
         <div class="bg-gradient-to-b from-blue-900 to-green-900 w-11/12 h-5/6 defense-frame rounded-lg shadow-2xl border-4 border-yellow-400 overflow-hidden relative">
             <!-- 헤더 -->
             <div class="bg-yellow-600 text-black p-4 text-center font-bold text-xl border-b-4 border-yellow-400">
-                🏰 고려 대몽 항쟁 1231년~ 🏹
+                🏰 삼별초의 항쟁 1270~1273년 🏹
             </div>
 
             <!-- 게임 영역 -->
-            <div id="defense-game-area" class="w-full h-full relative overflow-hidden" style="background-image: url('forestbackground.png'); background-size: cover; background-position: center;">
+            <div id="defense-game-area" class="w-full flex-1 min-h-0 relative overflow-hidden" style="background-image: url('forestbackground.png'); background-size: cover; background-position: center;">
                 <!-- 성 (왼쪽 아래, 3배 크기) -->
-                <img id="defense-castle" src="castlekorean.png" alt="고려 성" class="absolute bottom-4 left-4 w-96 h-96">
+                <img id="defense-castle" src="castlekorean.png" alt="삼별초의 성" class="absolute bottom-4 left-4 object-contain object-bottom" style="width:min(24rem,34vw);height:min(24rem,34vw);">
             </div>
 
             <!-- 점수판 -->
@@ -1154,19 +1157,33 @@
                     🏆 업적 보기
                 </button>
                 <div class="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold">
-                    ☸️ 고려
+                    ⚔️ 삼별초
                 </div>
             </div>
 
 
+            <div id="defense-alert" class="hidden absolute top-20 left-1/2 -translate-x-1/2 bg-red-700 text-white text-xl font-bold px-5 py-2 rounded-full animate-pulse pointer-events-none z-20">몽골의 총공격!</div>
+
+            <!-- 시작 설명 -->
+            <div id="defense-intro" class="hidden absolute inset-0 bg-black/85 flex flex-col items-center justify-center text-white text-center p-6 z-30 overflow-y-auto">
+                <h2 class="text-3xl font-bold mb-4 text-yellow-300">삼별초의 항쟁</h2>
+                <p class="text-lg leading-loose mb-4 break-keep max-w-2xl">
+                    몽골이 쳐들어오자 고려는 강화도로 도읍을 옮기고 약 40년 동안 맞섰습니다.<br>
+                    1270년, 조정이 몽골과 화해하고 개경으로 돌아가자 <span class="font-bold text-yellow-200">삼별초</span>는 이에 반대해<br>
+                    진도와 제주도로 옮겨 가며 계속 싸웠습니다.
+                </p>
+                <p class="text-base mb-6 text-sky-200">몽골군을 손가락으로 눌러 화살을 쏘아 성을 지키세요!</p>
+                <button id="defense-start-btn" class="px-10 py-4 bg-amber-600 hover:bg-amber-500 rounded-full text-2xl font-bold border-4 border-amber-300">싸우러 가기 🏹</button>
+            </div>
+
             <!-- 결과 메시지 -->
             <div id="defense-result" class="hidden absolute inset-0 bg-black/90 flex flex-col items-center justify-center text-white text-center p-8">
-                <h2 class="text-5xl font-bold mb-8 text-red-400 animate-pulse">⚔️ 방어 실패 💔</h2>
-                <p class="text-2xl mb-12 leading-loose">
-                    삼별초는 열심히 싸웠지만<br>
-                    결국 몽골을 이기지 못했습니다.<br><br>
-                    <span class="font-bold text-yellow-200">고려는 몽골이 약해지는 때까지<br>
-                    기회를 엿보며 인내하기로 합니다.</span>
+                <h2 class="text-4xl font-bold mb-5 text-red-400">⚔️ 성이 무너졌습니다</h2>
+                <p class="text-xl leading-loose mb-6 break-keep max-w-2xl">
+                    삼별초는 몽골군 <span id="defense-final-score" class="font-bold text-sky-300">0</span>명을 물리치며 끝까지 싸웠지만,<br>
+                    1273년 제주도에서 고려·몽골 연합군에게 무너졌습니다.<br>
+                    <span class="font-bold text-yellow-200">그 뒤 고려는 원(몽골)의 간섭을 받게 되었지만,<br>
+                    끝까지 맞선 정신은 남았습니다.</span>
                 </p>
                 <button id="defense-proceed-btn" class="px-10 py-5 bg-blue-600 hover:bg-blue-500 text-white rounded-full text-2xl font-bold transition transform hover:scale-105 shadow-xl border-4 border-blue-400">
                     다음으로 진행하기 ▶
@@ -1179,7 +1196,7 @@
         역사의 선택: 광복을 향해서 · <span id="app-credit"></span> · <a href="credits.html" target="_blank" rel="noopener" class="underline inline-block py-3 px-2">출처와 라이선스</a>
 
     <script>
-        const VERSION = '0.031';
+        const VERSION = '0.032';
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('app-credit').textContent = `Created by gamtudyssam using AI · ${VERSION}`;
         });
@@ -1276,7 +1293,7 @@
         const MINIGAME_LIST = [
             { id: 'bear_game', title: "웅녀의 인내", icon: "🐻", desc: "30초 동안 인내 점수 최고 기록 도전", scoreType: 'score' },
             // river_game는 스토리 선택지에서만 플레이
-            { id: 'defense_game', title: "삼별초 방어전", icon: "🏹", desc: "몽골군을 막아내세요 (무한 웨이브)", scoreType: 'score' },
+            { id: 'defense_game', title: "삼별초 방어전", icon: "🏹", desc: "몽골군을 되도록 많이 물리치세요", scoreType: 'score' },
             { id: 'faction_balance_game', title: "탕평책 균형", icon: "⚖️", desc: "균형이 3초 이상 깨지면 종료 (버틴 시간 기록)", scoreType: 'time_high' },
             { id: 'heung_game', title: "척화비 땅따먹기", icon: "🔒", desc: "이양선을 피해 땅을 확보하세요 (타임 어택)", scoreType: 'time_low' },
             { id: 'ahn_rhythm_game', title: "안중근의 거사", icon: "🔫", desc: "정확한 타이밍에 저격하세요 (고득점 도전)", scoreType: 'score' }
@@ -2163,7 +2180,7 @@
                 desc: "세계 최강의 몽골 제국이 침략했습니다. 육지에서는 승산이 없어 조정은 강화도로 천도했습니다. 백성들은 유린당하고 있습니다. 우리는 어떻게 저항해야 합니까?",
                 progress: 46, icon: "☸️",
                 choices: [
-                    { text: "부처의 힘으로 국난을 극복하고자 팔만대장경을 만들고, 삼별초는 끝까지 항전한다.", next: "goryeo_gongmin", minigame: 'defense_game' },
+                    { text: "항복하지 않고 끝까지 맞서 싸우며, 부처의 힘을 빌려 국난을 이겨 내고자 팔만대장경을 만든다.", next: "goryeo_gongmin", minigame: 'defense_game' },
                     { text: "몽골에 즉시 항복하고 그들의 풍습(변발, 호복)을 모두 받아들인다.", next: "crisis_mongol_culture" },
                     { text: "몽골군이 고려에게 몽골을 위해 일본을 정벌하여 바칠 것을 요구한다. 몽골이 원하는 것을 들어주기 위해 일본을 정벌하러 떠난다.", next: "crisis_japan_invasion" }
                 ]
@@ -2172,7 +2189,7 @@
                 type: 'crisis', badge: 'badge-crisis', title: "실제와 다른 역사: 정체성 상실",
                 desc: "모두가 몽골식 머리를 하고 몽골 옷을 입으며 고려의 고유한 문화가 사라질 위기입니다. 나라는 남았으나 정신은 식민지가 되었습니다.",
                 choices: [
-                    { text: "자주성을 되찾기 위한 움직임(삼별초 등)을 지원하고 전통을 지킨다.", next: "goryeo_gongmin" }, // 회복
+                    { text: "자주성을 되찾기 위해 고려의 말과 풍습을 지키려 애쓴다.", next: "goryeo_gongmin" }, // 회복
                     { text: "몽골은 강한나라이니 부끄러울 것 없다. 완전히 몽골인이 된다.", next: "end_culture_lost" },
                     { text: "원나라 황제의 눈에 들어 출세하는 데만 신경 쓴다.", next: "end_traitor" }
                 ]
@@ -3067,17 +3084,17 @@
                 title: "선택 결과: 국경 재정비",
                 desc: "늦었지만 별무반을 편성해 약탈을 막고 국경 방어를 회복했습니다."
             },
-            "부처의 힘으로 국난을 극복하고자 팔만대장경을 만들고, 삼별초는 끝까지 항전한다.": {
+            "항복하지 않고 끝까지 맞서 싸우며, 부처의 힘을 빌려 국난을 이겨 내고자 팔만대장경을 만든다.": {
                 title: "선택 결과: 신앙과 항전의 두 축",
-                desc: "팔만대장경으로 민심을 모아 몽골에 대항하는 정신을 드높이고, 삼별초는 끝까지 몽골과 맞서 싸워 고려의 자존심을 지키려고 최선을 다했습니다."
+                desc: "팔만대장경으로 민심을 모아 몽골에 맞섰고, 뒤에 삼별초는 진도와 제주도에서 끝까지 싸웠습니다."
             },
-            "자주성을 되찾기 위한 움직임(삼별초 등)을 지원하고 전통을 지킨다.": {
+            "자주성을 되찾기 위해 고려의 말과 풍습을 지키려 애쓴다.": {
                 title: "선택 결과: 문화와 정신의 보존",
                 desc: "몽골풍을 거부하고 자주성을 지키며 고려의 전통과 정신을 되살렸습니다."
             },
             "살아남은 병력을 수습하여 본국으로 돌아와 내실을 다진다.": {
                 title: "선택 결과: 손실 후 재건",
-                desc: "무모한 원정을 접고 병력을 데리고 와 미래에 몽골에 반격하기 위한 힘을 보존하엿습니다."
+                desc: "무모한 원정을 접고 병력을 데리고 와 미래에 몽골에 반격하기 위한 힘을 보존하였습니다."
             },
             "친원 세력(원나라랑 친하게 지내자고 주장하는 세력)을 숙청하고, 빼앗긴 영토를 되찾는다.": {
                 title: "선택 결과: 자주 개혁",
@@ -3389,14 +3406,10 @@
         let defenseCastleHP = 100;
         let defenseScore = 0;
         let defenseMongols = []; // 활성화된 몽골 목록
-        let defenseWave = 1;
-        let defenseSpawnRate = 200; // 초기 스폰 간격 크게 단축
-        let defenseMongolHP = 10; // 몽골 체력 (3으로 증가)
-        let defenseArrowCooldown = 0;
-        const DEFENSE_MAX_MONGOLS = 80; // 최대 몽골 수 더 증가
-        const DEFENSE_Y_LINES = [20]; // 화면 맨 아래쪽 한 줄만 (bottom 기준)
-        let defenseMoveInterval; // 이동 루프 클리어용
-        let defenseTouchHandler; // 터치 핸들러 참조 저장
+        let defenseTime = 0;
+        let defenseSpawnWait = 0;
+        const DEFENSE_TICK = 0.05;
+        const DEFENSE_MAX_MONGOLS = 40;
         // 방어전 진행 버튼 재바인딩 유틸
         function bindDefenseProceedBtn() {
             const btn = document.getElementById('defense-proceed-btn');
@@ -3466,322 +3479,191 @@
         let ahnHitY = 0;
         let ahnNextScene = '';
 
+        // 삼별초 방어전: 학생이 한동안 막아 내지만 결국 무너지는 흐름 (역사에서 삼별초는 1273년에 진압됨)
+        // 시간(초)에 따라 몽골군이 점점 많고 튼튼해진다. 45초부터는 총공격으로 반드시 끝난다.
+        const DEFENSE_FINAL_ATTACK = 34;   // 총공격 알림
+        const DEFENSE_COLLAPSE = 45;       // 이때부터 성이 저절로 무너져 간다
+
         function startDefenseGame() {
-            console.log('Starting defense game...');
-            defenseActive = true;
-            defenseCastleHP = 100;
-            defenseScore = 0;
-            defenseMongols = [];
-            defenseWave = 1;
-            defenseSpawnRate = 500; // 더 자주 스폰
-            defenseMongolHP = 10;
+            clearInterval(defenseInterval);
+            defenseActive = false;
             lockBodyScroll(true);
 
             const gameWindow = document.getElementById('defense-game-window');
             const resultEl = document.getElementById('defense-result');
             const gameArea = document.getElementById('defense-game-area');
-            const proceedBtn = document.getElementById('defense-proceed-btn');
-            const achievementBtn = document.getElementById('defense-achievement-btn');
-
-            console.log('gameWindow element:', gameWindow);
-            console.log('gameWindow classList before:', gameWindow.classList.toString());
 
             gameWindow.classList.remove('hidden');
-            gameWindow.style.display = 'flex'; // 명시적으로 표시
+            gameWindow.style.display = 'flex';
+            // 지난 판의 결과 화면이 남아 있지 않게 완전히 되돌린다
             resultEl.classList.add('hidden');
+            resultEl.style.display = '';
+            document.getElementById('defense-alert').classList.add('hidden');
+            gameArea.querySelectorAll('.defense-mongol, .defense-arrow').forEach(el => el.remove());
 
-            console.log('gameWindow classList after:', gameWindow.classList.toString());
-            console.log('gameWindow display style:', getComputedStyle(gameWindow).display);
-
+            defenseCastleHP = 100;
+            defenseScore = 0;
+            defenseMongols = [];
             updateDefenseUI();
 
-            // 기존 몽골 제거
-            const oldMongols = gameArea.querySelectorAll('.defense-mongol');
-            oldMongols.forEach(el => el.remove());
-
-            // 진행 버튼 이벤트 재등록
             bindDefenseProceedBtn();
+            document.getElementById('defense-achievement-btn').onclick = showTitles;
 
-            // 업적 버튼 이벤트 재등록
-            const newAchievementBtn = achievementBtn.cloneNode(true);
-            achievementBtn.parentNode.replaceChild(newAchievementBtn, achievementBtn);
-
-            newAchievementBtn.addEventListener('click', () => {
-                showTitles(); // 기존 업적 시스템 사용
-            });
-
-            // 화살 발사 이벤트 등록 (화면 클릭/터치) - 중복 방지
-            gameArea.removeEventListener('click', handleDefenseClick);
-            if (defenseTouchHandler) gameArea.removeEventListener('touchstart', defenseTouchHandler);
-            
-            gameArea.addEventListener('click', handleDefenseClick);
-            defenseTouchHandler = (e) => {
-                e.preventDefault();
-                handleDefenseClick(e.touches ? e.touches[0] : e);
+            // 설명을 읽고 직접 시작한다
+            const intro = document.getElementById('defense-intro');
+            intro.classList.remove('hidden');
+            document.getElementById('defense-start-btn').onclick = () => {
+                intro.classList.add('hidden');
+                defenseActive = true;
+                defenseTime = 0;
+                defenseSpawnWait = 0.5;
+                clearInterval(defenseInterval);
+                defenseInterval = setInterval(updateDefenseGame, DEFENSE_TICK * 1000);
             };
-            gameArea.addEventListener('touchstart', defenseTouchHandler, { passive: false });
-            
-            // 화면 렌더링 대기 후 게임 시작 (레이아웃 계산 오차 방지)
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    // 몽골 스폰 시작
-                    defenseInterval = setInterval(spawnMongol, defenseSpawnRate);
-                    // 게임 루프 (몽골 이동)
-                    defenseMoveInterval = setInterval(updateDefenseGame, 50);
-                });
-            });
+        }
+
+        function defenseLevel(t) {
+            if (t < 12) return { every: 1.5, hp: 2, travel: 7 };
+            if (t < 24) return { every: 1.0, hp: 2, travel: 6 };
+            if (t < DEFENSE_FINAL_ATTACK) return { every: 0.7, hp: 3, travel: 5 };
+            return { every: 0.25, hp: 4, travel: 3.5 };
+        }
+
+        function defenseCastleEdge() {
+            const area = document.getElementById('defense-game-area').getBoundingClientRect();
+            const castle = document.getElementById('defense-castle').getBoundingClientRect();
+            return { areaWidth: area.width, castleRight: castle.right - area.left };
         }
 
         function spawnMongol() {
-            if (!defenseActive || defenseMongols.length >= DEFENSE_MAX_MONGOLS) return;
-            
+            if (defenseMongols.length >= DEFENSE_MAX_MONGOLS) return;
             const gameArea = document.getElementById('defense-game-area');
-            const gameRect = gameArea.getBoundingClientRect();
-            
-            // 안전 장치: 게임 영역 너비가 제대로 잡히지 않았으면 스폰 연기
-            if (gameRect.width === 0) return;
+            const { areaWidth, castleRight } = defenseCastleEdge();
+            if (!areaWidth) return;
+            const level = defenseLevel(defenseTime);
 
-            // 화면 맨 아래 라인 한 줄에서만 생성
-            const yPos = DEFENSE_Y_LINES[0];
+            const el = document.createElement('div');
+            el.className = 'defense-mongol absolute cursor-pointer';
+            el.style.cssText = 'bottom:16px;width:clamp(96px,12vw,144px);height:clamp(96px,12vw,144px);touch-action:none;';
+            el.innerHTML = '<img src="mongol.png" alt="몽골군" class="w-full h-full object-contain pointer-events-none">' +
+                '<div class="absolute top-0 right-0 bg-red-600 text-white text-xs px-1 rounded pointer-events-none"></div>';
 
-            const mongol = document.createElement('div');
-            mongol.className = 'defense-mongol absolute cursor-pointer';
-            mongol.style.right = '-144px'; // 오른쪽 끝에서 시작 (3배 크기 고려)
-            mongol.style.bottom = `${yPos}px`;
-            mongol.style.width = '144px'; // 48 * 3 = 144px
-            mongol.style.height = '144px'; // 48 * 3 = 144px
-
-            // 몽골 이미지
-            const mongolImg = document.createElement('img');
-            mongolImg.src = 'mongol.png';
-            mongolImg.className = 'w-full h-full object-contain';
-            mongol.appendChild(mongolImg);
-
-            // HP 표시
-            const hpDisplay = document.createElement('div');
-            hpDisplay.className = 'absolute top-0 right-0 bg-red-600 text-white text-xs px-1 rounded';
-            hpDisplay.textContent = defenseMongolHP;
-            mongol.appendChild(hpDisplay);
-
-            // 몽골 데이터
-            const mongolData = {
-                element: mongol,
-                imgElement: mongolImg,
-                hpDisplay: hpDisplay,
-                x: gameRect.width + 200, // 화면 오른쪽 밖에서 시작
-                y: yPos,
-                hp: defenseMongolHP,
-                speed: (1.2 + Math.random() * 0.6) * 17 // 더 빠르게
+            const mongol = {
+                element: el,
+                x: areaWidth,
+                hp: level.hp,
+                speed: (areaWidth - castleRight) / level.travel * (0.9 + Math.random() * 0.2),
+                wait: 0
             };
-
-            defenseMongols.push(mongolData);
-            mongol.style.left = mongolData.x + 'px';
-            gameArea.appendChild(mongol);
-            
-            // 몽골 클릭 이벤트 (직접 클릭으로 타격)
-            mongol.addEventListener('click', (e) => {
-                e.stopPropagation();
-                damageMongol(mongolData);
-            });
-            mongol.addEventListener('touchstart', (e) => {
-                e.stopPropagation();
+            el.lastChild.textContent = mongol.hp;
+            el.style.left = mongol.x + 'px';
+            el.addEventListener('pointerdown', e => {
                 e.preventDefault();
-                damageMongol(mongolData);
-            }, { passive: false });
+                damageMongol(mongol);
+            });
+            defenseMongols.push(mongol);
+            gameArea.appendChild(el);
         }
 
         function updateDefenseGame() {
             if (!defenseActive) return;
+            // 칭호 창을 보는 동안은 멈춘다
+            if (document.getElementById('title-modal').style.display === 'flex') return;
 
-            defenseMongols.forEach((mongol, index) => {
-                // 이미 성에 도착한 몽골은 이동하지 않고 지속 데미지
-                if (mongol.reachedCastle) {
-                    if (!mongol.lastDamageTime || Date.now() - mongol.lastDamageTime >= 1000) {
-                        damageCastle();
-                        mongol.lastDamageTime = Date.now();
-                    }
-                    return;
-                }
-
-                // 왼쪽으로 이동
-                mongol.x -= mongol.speed;
-                mongol.element.style.left = mongol.x + 'px';
-
-                // 성 위치 계산
-                const gameArea = document.getElementById('defense-game-area');
-                const castle = document.getElementById('defense-castle');
-                const gameRect = gameArea.getBoundingClientRect();
-                const castleRect = castle.getBoundingClientRect();
-                const castleLeft = castleRect.left - gameRect.left;
-                const castleRight = castleLeft + castleRect.width;
-
-                // 성에 도달했는지 체크
-                if (mongol.x <= castleRight) {
-                    // 성에 도착 - 멈추고 지속 데미지 시작
-                    mongol.reachedCastle = true;
-                    mongol.x = castleRight;
-                    mongol.element.style.left = mongol.x + 'px';
-                    mongol.element.style.animation = 'none'; // 이동 애니메이션 중지
-                    return;
-                }
-
-                // 화면 왼쪽으로 나갔는지 체크 (성에 닿지 못한 경우)
-                if (mongol.x < -200) {
-                    removeMongol(index);
-                }
-            });
-        }
-
-        function handleDefenseClick(event) {
-            if (!defenseActive || defenseArrowCooldown > 0) return;
-
-            defenseArrowCooldown = 10; // 쿨다운 (0.5초)
-
-            // 클릭한 몽골 찾기
-            const gameArea = document.getElementById('defense-game-area');
-            const rect = gameArea.getBoundingClientRect();
-            const clickX = event.clientX - rect.left;
-            const clickY = event.clientY - rect.top;
-
-            // 클릭한 위치에 몽골이 있는지 찾기
-            let targetMongol = null;
-            for (const mongol of defenseMongols) {
-                const mongolRect = mongol.element.getBoundingClientRect();
-                const gameRect = gameArea.getBoundingClientRect();
-
-                const relativeLeft = mongolRect.left - gameRect.left;
-                const relativeRight = mongolRect.right - gameRect.left;
-                const relativeTop = mongolRect.top - gameRect.top;
-                const relativeBottom = mongolRect.bottom - gameRect.top;
-
-                if (clickX >= relativeLeft && clickX <= relativeRight &&
-                    clickY >= relativeTop && clickY <= relativeBottom) {
-                    targetMongol = mongol;
-                    break;
-                }
+            defenseTime += DEFENSE_TICK;
+            defenseSpawnWait -= DEFENSE_TICK;
+            if (defenseSpawnWait <= 0) {
+                spawnMongol();
+                defenseSpawnWait = defenseLevel(defenseTime).every;
             }
 
-            if (!targetMongol) return; // 몽골을 클릭하지 않음
-
-            // 성 위쪽에서 화살 발사
-            const castle = document.getElementById('defense-castle');
-            const castleRect = castle.getBoundingClientRect();
-            const gameRect = gameArea.getBoundingClientRect();
-
-            const startX = castleRect.left - gameRect.left + castleRect.width / 2; // 성 중앙
-            const startY = castleRect.top - gameRect.top + castleRect.height / 2; // 성 중앙 높이 (훨씬 아래로)
-
-            const targetX = targetMongol.x - 72; // 몽골 중심
-            const targetY = targetMongol.y + 72; // 몽골 아래쪽
-
-            // 화살 이미지 생성
-            const arrow = document.createElement('img');
-            arrow.src = 'arrow.png';
-            arrow.className = 'absolute w-48 h-32 pointer-events-none z-10'; // 4배 크기로 증가
-            arrow.style.left = startX + 'px';
-            arrow.style.top = startY + 'px';
-
-            gameArea.appendChild(arrow);
-
-            // 화살 회전 계산 (항상 오른쪽으로 발사)
-            arrow.style.transform = 'rotate(0deg)';
-
-            // 화살 애니메이션 (수평으로 날아감)
-            const distance = targetX - startX;
-            const duration = Math.max(Math.abs(distance) / 6, 200); // 속도 조정
-
-            arrow.animate([
-                { left: startX + 'px' },
-                { left: targetX + 'px' }
-            ], {
-                duration: duration,
-                easing: 'linear',
-                fill: 'forwards'
+            const { castleRight } = defenseCastleEdge();
+            defenseMongols.forEach(mongol => {
+                const stop = castleRight - 20;
+                if (mongol.x > stop) {
+                    mongol.x = Math.max(stop, mongol.x - mongol.speed * DEFENSE_TICK);
+                    mongol.element.style.left = mongol.x + 'px';
+                    return;
+                }
+                // 성에 닿은 몽골군은 1초마다 성을 부순다
+                mongol.wait -= DEFENSE_TICK;
+                if (mongol.wait <= 0) {
+                    mongol.wait = 1;
+                    damageCastle(3);
+                }
             });
 
-            // 화살이 목표에 도달하면 몽골 데미지
-            setTimeout(() => {
-                if (targetMongol && !targetMongol.element.removed) {
-                    damageMongol(targetMongol);
-                }
-                if (arrow.parentNode) {
-                    arrow.remove();
-                }
-            }, duration);
+            if (defenseTime >= DEFENSE_FINAL_ATTACK) document.getElementById('defense-alert').classList.remove('hidden');
+            if (defenseTime >= DEFENSE_COLLAPSE) damageCastle(8 * DEFENSE_TICK);
+        }
 
-            // 쿨다운 감소
-            const cooldownInterval = setInterval(() => {
-                defenseArrowCooldown--;
-                if (defenseArrowCooldown <= 0) {
-                    clearInterval(cooldownInterval);
-                }
-            }, 50);
+        function shootArrow(mongol) {
+            const gameArea = document.getElementById('defense-game-area');
+            const area = gameArea.getBoundingClientRect();
+            const castle = document.getElementById('defense-castle').getBoundingClientRect();
+            const target = mongol.element.getBoundingClientRect();
+            const arrow = document.createElement('img');
+            arrow.src = 'arrow.png';
+            arrow.className = 'defense-arrow absolute w-24 h-16 object-contain pointer-events-none z-10';
+            arrow.style.left = (castle.left - area.left + castle.width / 2) + 'px';
+            arrow.style.top = (target.top - area.top + target.height / 3) + 'px';
+            gameArea.appendChild(arrow);
+            arrow.animate([{ left: arrow.style.left }, { left: (target.left - area.left) + 'px' }], { duration: 150, fill: 'forwards' });
+            setTimeout(() => arrow.remove(), 160);
         }
 
         function damageMongol(mongol) {
+            if (!defenseActive || !defenseMongols.includes(mongol)) return;
+            shootArrow(mongol);
             mongol.hp--;
-            mongol.hpDisplay.textContent = mongol.hp; // HP 표시 업데이트
-
+            mongol.element.lastChild.textContent = mongol.hp;
             if (mongol.hp <= 0) {
-                // 몽골 제거
                 defenseScore++;
                 updateDefenseUI();
                 removeMongol(defenseMongols.indexOf(mongol));
             } else {
-                // 피격 효과
-                mongol.imgElement.style.filter = 'brightness(0.5)';
-                setTimeout(() => mongol.imgElement.style.filter = 'brightness(1)', 200);
+                const img = mongol.element.firstChild;
+                img.style.filter = 'brightness(0.5)';
+                setTimeout(() => img.style.filter = '', 150);
             }
         }
 
-        function damageCastle() {
-            defenseCastleHP -= 3; // 지속 데미지로 줄임
+        function damageCastle(amount) {
+            if (!defenseActive) return;
+            defenseCastleHP = Math.max(0, defenseCastleHP - amount);
             updateDefenseUI();
-
-            // 성 피격 효과
             const castle = document.getElementById('defense-castle');
-            castle.style.opacity = '0.7';
-            setTimeout(() => castle.style.opacity = '1', 500);
-
-            // HP가 0이 되면 게임 종료
-            if (defenseCastleHP <= 0) {
-                endDefenseGame();
-            }
+            castle.style.opacity = '0.75';
+            setTimeout(() => castle.style.opacity = '1', 200);
+            if (defenseCastleHP <= 0) endDefenseGame();
         }
 
         function removeMongol(index) {
             if (index >= 0 && index < defenseMongols.length) {
-                const mongol = defenseMongols[index];
-                mongol.element.remove();
+                defenseMongols[index].element.remove();
                 defenseMongols.splice(index, 1);
             }
         }
 
         function updateDefenseUI() {
-            document.getElementById('defense-castle-hp').textContent = defenseCastleHP;
+            document.getElementById('defense-castle-hp').textContent = Math.ceil(defenseCastleHP);
             document.getElementById('defense-score').textContent = defenseScore;
         }
 
         function endDefenseGame() {
+            if (!defenseActive) return;
             defenseActive = false;
             clearInterval(defenseInterval);
-            clearInterval(defenseMoveInterval);
 
             if (arcadeMode) {
-                // 방어전은 점수가 0 이상이면 일단 기록
                 showArcadeResult(defenseScore, true);
                 return;
             }
 
+            document.getElementById('defense-final-score').textContent = defenseScore;
             const resultEl = document.getElementById('defense-result');
             resultEl.classList.remove('hidden');
             resultEl.style.display = 'flex';
-
-            // 이벤트 리스너 제거
-            const gameArea = document.getElementById('defense-game-area');
-            gameArea.removeEventListener('click', handleDefenseClick);
-            if (defenseTouchHandler) gameArea.removeEventListener('touchstart', defenseTouchHandler);
-            defenseTouchHandler = null;
         }
 
         function startMinigame(gameType, nextScene) {
