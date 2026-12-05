@@ -29,8 +29,8 @@
     let fxOn = load('korean_history_fx', 'on') !== 'off';
 
     // ---------- 소리 ----------
-    const SFX = ['select', 'success', 'crisis', 'fail', 'win', 'card'];
-    const SFX_VOL = { select: 0.5, success: 0.55, crisis: 0.6, fail: 0.5, win: 0.55, card: 0.6 };
+    const SFX = ['select', 'success', 'crisis', 'fail', 'win', 'card', 'boom', 'impact'];
+    const SFX_VOL = { select: 0.5, success: 0.55, crisis: 0.6, fail: 0.5, win: 0.55, card: 0.6, boom: 0.45, impact: 0.6 };
     let ac = null, sfxGain, bgmGain, bgmTimer = null, nextTime = 0, step = 0, era = 'gojoseon';
     const buffers = {};
 
@@ -106,6 +106,7 @@
         }
     }
     window.gameSfx = play;
+    window.gameFxOn = () => fxOn;
     function startBgm() { if (!bgmTimer) bgmTimer = setInterval(scheduleBgm, 150); }
     // 소리는 첫 터치 때 켠다. 여기서는 단추를 눌렀을 때만 상태를 바꾼다.
     function setSound(on) {

@@ -119,5 +119,53 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ============================================================
 Sound effects: Kenney (www.kenney.nl) - CC0 1.0 Universal
 ============================================================
-Interface Sounds, Music Jingles, RPG Audio. Created/distributed by Kenney.
+Interface Sounds, Music Jingles, RPG Audio, Sci-fi Sounds. Created/distributed by Kenney.
 License: Creative Commons Zero (CC0) http://creativecommons.org/publicdomain/zero/1.0/
+
+============================================================
+임진왜란 미니게임 배 그림 (ship_panokseon.webp, ship_turtle.webp, ship_enemy.webp)
+PixelLab(AI)으로 생성 - https://www.pixellab.ai/termsofservice
+
+============================================================
+THIRD-PARTY NOTICES
+
+This product uses pixel art effects made with pixelfx and the work it adapts.
+
+--------------------------------------------------------------------------------
+pixelfx
+https://github.com/patch-gg/pixelfx
+
+Includes work adapted from Sprite Fusion's open-source pixel art VFX by
+Hugo Duprez (https://www.spritefusion.com/pixel-art-vfx).
+
+MIT License
+
+Copyright (c) 2026 Patch
+Copyright (c) 2026 Hugo Duprez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+Hollow Crown
+https://github.com/rehan-remade/hollow-crown
+
+pixelfx adapts how Hollow Crown plays its skills in src/core/act.js.
+
+Copyright (c) 2026 rehan-remade
+Licensed under the MIT License, under the same terms as the text above.

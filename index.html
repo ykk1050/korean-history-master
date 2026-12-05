@@ -778,8 +778,9 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="extras.css?v=0.040">
-    <link rel="stylesheet" href="hangul.css?v=0.040">
+    <link rel="stylesheet" href="extras.css?v=0.046">
+    <link rel="stylesheet" href="hangul.css?v=0.046">
+    <link rel="stylesheet" href="imjin.css?v=0.046">
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen p-2 md:p-4 gap-4">
     <!-- 웅녀 미니게임 오버레이 -->
@@ -1211,7 +1212,7 @@
         역사의 선택: 광복을 향해서 · <span id="app-credit"></span> · <a href="credits.html" target="_blank" rel="noopener" class="underline inline-block py-3 px-2">출처와 라이선스</a>
 
     <script>
-        const VERSION = '0.040';
+        const VERSION = '0.046';
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('app-credit').textContent = `Created by gamtudyssam using AI · ${VERSION}`;
         });
@@ -2305,7 +2306,7 @@
                 desc: "일본이 대규모로 침략했습니다. 부산진과 동래성이 순식간에 함락되고 조선의 왕, 선조는 한양을 버리고 피란을 떠났습니다. 나라가 망하기 직전, 바다를 지키는 이순신 장군은 결단을 내려야 합니다.",
                 progress: 65, icon: "🐢",
                 choices: [
-                    { text: "한산도 앞바다로 적을 유인해 학익진을 펼쳐 궤멸시키고 보급로를 끊는다.", next: "joseon_uibyeong" },
+                    { text: "한산도 앞바다로 적을 유인해 학익진을 펼쳐 궤멸시키고 보급로를 끊는다.", next: "joseon_uibyeong", minigame: 'imjin_game' },
                     { text: "바다를 버리고 육지로 올라가 왕을 호위한다.", next: "crisis_lost_sea" },
                     { text: "일본 수군과 정면 승부하여야 기세를 꺾을 수 있다 무조건 돌격하여 공격한다.", next: "end_bad_tactic" }
                 ]
@@ -5639,7 +5640,8 @@
             overlay.classList.remove('hidden');
         }
     </script>
-    <script src="extras.js?v=0.040"></script>
-    <script src="hangul.js?v=0.040"></script>
+    <script src="extras.js?v=0.046"></script>
+    <script src="hangul.js?v=0.046"></script>
+    <script src="imjin.js?v=0.046"></script>
 </body>
 </html>

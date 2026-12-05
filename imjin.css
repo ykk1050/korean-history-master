@@ -1,0 +1,27 @@
+#imjin-overlay { display: none; position: fixed; inset: 0; z-index: 400; background: #0c2d48; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; word-break: keep-all; }
+#imjin-overlay.on { display: flex; align-items: center; justify-content: center; }
+.ij-box { width: min(1120px, 100%); height: 100%; display: flex; flex-direction: column; background: #f8f1dc; border: 4px solid #d6a756; border-radius: 18px; overflow: hidden; color: #292524; }
+.ij-top { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: #1c1917; color: #fde68a; font-size: 20px; }
+.ij-top strong { flex: 1; }
+.ij-wave, .ij-lives { font-size: 16px; white-space: nowrap; }
+.ij-play { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ij-sea { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.ij-sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.ij-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; min-height: 88px; }
+.ij-msg { flex: 1; font-size: clamp(16px, 2.8vh, 21px); font-weight: 700; color: #78350f; text-align: center; }
+.ij-fire { display: none; flex: none; min-width: 170px; min-height: 72px; border-radius: 18px; border: 3px solid #450a0a; background: #b91c1c; color: #fff; font-size: 26px; font-weight: 800; box-shadow: 0 5px 0 #450a0a; touch-action: none; }
+#imjin-overlay.battle .ij-fire { display: block; }
+.ij-fire:active { transform: translateY(3px); box-shadow: 0 2px 0 #450a0a; }
+.ij-fire.pressed { animation: ij-press 0.14s ease-out; }
+@keyframes ij-press { from { transform: translateY(5px) scale(0.95); } to { transform: none; } }
+.ij-fire small { display: block; font-size: 15px; letter-spacing: 3px; line-height: 1; }
+.ij-fire.loading { background: #78716c; }
+.ij-fire.ready { background: #f59e0b; box-shadow: 0 5px 0 #450a0a, 0 0 0 8px #fde68a; }
+
+.ij-panel { display: none; flex: 1; min-height: 0; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; text-align: center; overflow-y: auto; }
+.ij-panel-pic { font-size: 76px; line-height: 1; }
+.ij-panel h2 { font-size: clamp(24px, 4.5vh, 34px); font-weight: 800; color: #78350f; }
+.ij-panel p { font-size: clamp(16px, 2.8vh, 21px); line-height: 1.9; }
+.ij-panel button { min-height: 56px; padding: 0 40px; border-radius: 999px; background: #78350f; color: #fff; font-size: 22px; font-weight: 800; }
+#imjin-overlay.show-panel .ij-play, #imjin-overlay.show-panel .ij-wave, #imjin-overlay.show-panel .ij-lives { display: none; }
+#imjin-overlay.show-panel .ij-panel { display: flex; }
