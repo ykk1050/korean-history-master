@@ -119,12 +119,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ============================================================
 Sound effects: Kenney (www.kenney.nl) - CC0 1.0 Universal
 ============================================================
-Interface Sounds, Music Jingles, RPG Audio, Sci-fi Sounds. Created/distributed by Kenney.
+Interface Sounds, Music Jingles, RPG Audio, Sci-fi Sounds, Impact Sounds, Casino Audio. Created/distributed by Kenney.
 License: Creative Commons Zero (CC0) http://creativecommons.org/publicdomain/zero/1.0/
 
 ============================================================
 임진왜란 미니게임 배 그림 (ship_panokseon.webp, ship_turtle.webp, ship_enemy.webp)
 PixelLab(AI)으로 생성 - https://www.pixellab.ai/termsofservice
+서희 미니게임 그림 (sh_seohee.webp, sh_sosonnyeong.webp, sh_tent.webp): PixelLab(AI)으로 생성
 
 ============================================================
 THIRD-PARTY NOTICES
