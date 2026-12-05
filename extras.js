@@ -105,6 +105,7 @@
             nextTime += b.beat; step++;
         }
     }
+    window.gameSfx = play;
     function startBgm() { if (!bgmTimer) bgmTimer = setInterval(scheduleBgm, 150); }
     // 소리는 첫 터치 때 켠다. 여기서는 단추를 눌렀을 때만 상태를 바꾼다.
     function setSound(on) {

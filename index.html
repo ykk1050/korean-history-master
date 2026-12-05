@@ -778,7 +778,8 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="extras.css?v=0.037">
+    <link rel="stylesheet" href="extras.css?v=0.040">
+    <link rel="stylesheet" href="hangul.css?v=0.040">
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen p-2 md:p-4 gap-4">
     <!-- 웅녀 미니게임 오버레이 -->
@@ -1210,7 +1211,7 @@
         역사의 선택: 광복을 향해서 · <span id="app-credit"></span> · <a href="credits.html" target="_blank" rel="noopener" class="underline inline-block py-3 px-2">출처와 라이선스</a>
 
     <script>
-        const VERSION = '0.037';
+        const VERSION = '0.040';
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('app-credit').textContent = `Created by gamtudyssam using AI · ${VERSION}`;
         });
@@ -2283,7 +2284,7 @@
                 desc: "조선의 황금기입니다. 하지만 백성들은 어려운 한자를 몰라 억울한 일을 당해도 호소하지 못합니다. 세종은 누구나 쉽게 배우는 글자를 만들고 싶지만, 최만리 등 신하들은 중국을 거스르는 일이라며 반대합니다.",
                 progress: 60, icon: "📖",
                 choices: [
-                    { text: "백성을 가르치는 바른 소리, '훈민정음'을 창제하고 반포한다.", next: "joseon_imjin" },
+                    { text: "백성을 가르치는 바른 소리, '훈민정음'을 창제하고 반포한다.", next: "joseon_imjin", minigame: 'hangul_game' },
                     { text: "중국을 섬기는 사대주의에 입각해 한글 창제를 포기한다.", next: "crisis_no_hangul" },
                     { text: "한자를 더 어렵게 만들어 양반들만의 지식을 강화한다.", next: "end_elite_society" }
                 ]
@@ -5638,6 +5639,7 @@
             overlay.classList.remove('hidden');
         }
     </script>
-    <script src="extras.js?v=0.037"></script>
+    <script src="extras.js?v=0.040"></script>
+    <script src="hangul.js?v=0.040"></script>
 </body>
 </html>
