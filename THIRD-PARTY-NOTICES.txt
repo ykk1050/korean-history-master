@@ -126,6 +126,7 @@ License: Creative Commons Zero (CC0) http://creativecommons.org/publicdomain/zer
 임진왜란 미니게임 배 그림 (ship_panokseon.webp, ship_turtle.webp, ship_enemy.webp)
 PixelLab(AI)으로 생성 - https://www.pixellab.ai/termsofservice
 서희 미니게임 그림 (sh_seohee.webp, sh_sosonnyeong.webp, sh_tent.webp): PixelLab(AI)으로 생성
+살수대첩 미니게임 그림 (ss_eulji.webp, ss_cav.webp, ss_sui.webp, ss_field.webp, ss_river.webp): PixelLab(AI)으로 생성
 
 ============================================================
 THIRD-PARTY NOTICES

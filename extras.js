@@ -29,8 +29,8 @@
     let fxOn = load('korean_history_fx', 'on') !== 'off';
 
     // ---------- 소리 ----------
-    const SFX = ['select', 'success', 'crisis', 'fail', 'win', 'card', 'boom', 'impact', 'slam', 'cardput'];
-    const SFX_VOL = { select: 0.5, success: 0.55, crisis: 0.6, fail: 0.5, win: 0.55, card: 0.6, boom: 0.45, impact: 0.6, slam: 0.6, cardput: 0.5 };
+    const SFX = ['select', 'success', 'crisis', 'fail', 'win', 'card', 'boom', 'impact', 'slam', 'cardput', 'clash'];
+    const SFX_VOL = { select: 0.5, success: 0.55, crisis: 0.6, fail: 0.5, win: 0.55, card: 0.6, boom: 0.45, impact: 0.6, slam: 0.6, cardput: 0.5, clash: 0.6 };
     let ac = null, sfxGain, bgmGain, bgmTimer = null, nextTime = 0, step = 0, era = 'gojoseon';
     const buffers = {};
 
