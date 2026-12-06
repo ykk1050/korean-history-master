@@ -778,11 +778,12 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="extras.css?v=0.051">
-    <link rel="stylesheet" href="hangul.css?v=0.051">
-    <link rel="stylesheet" href="imjin.css?v=0.051">
-    <link rel="stylesheet" href="seohee.css?v=0.051">
-    <link rel="stylesheet" href="salsu.css?v=0.051">
+    <link rel="stylesheet" href="extras.css?v=0.052">
+    <link rel="stylesheet" href="hangul.css?v=0.052">
+    <link rel="stylesheet" href="imjin.css?v=0.052">
+    <link rel="stylesheet" href="seohee.css?v=0.052">
+    <link rel="stylesheet" href="salsu.css?v=0.052">
+    <link rel="stylesheet" href="hwaseong.css?v=0.052">
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen p-2 md:p-4 gap-4">
     <!-- 웅녀 미니게임 오버레이 -->
@@ -1214,7 +1215,7 @@
         역사의 선택: 광복을 향해서 · <span id="app-credit"></span> · <a href="credits.html" target="_blank" rel="noopener" class="underline inline-block py-3 px-2">출처와 라이선스</a>
 
     <script>
-        const VERSION = '0.051';
+        const VERSION = '0.052';
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('app-credit').textContent = `Created by gamtudyssam using AI · ${VERSION}`;
         });
@@ -2424,7 +2425,7 @@
                 desc: "정조 대왕은 아버지 사도세자의 묘를 옮기고, 강력한 왕권을 상징하는 신도시 '수원 화성'을 건설하려 합니다. 개혁을 완수하기 위해 새로운 거점이 필요합니다.",
                 progress: 77, icon: "🏰",
                 choices: [
-                    { text: "화성을 완공하여 상업과 국방의 중심지로 삼고 개혁을 완성한다.", next: "joseon_silhak_jeong", unlock: 'reformer' },
+                    { text: "화성을 완공하여 상업과 국방의 중심지로 삼고 개혁을 완성한다.", next: "joseon_silhak_jeong", unlock: 'reformer', minigame: 'hwaseong_game' },
                     { text: "돈이 너무 많이 드니 공사를 중단한다.", next: "crisis_weak_king" },
                     { text: "수원 화성 건설에 반대하는 신하들을 모두 처형하고 공포 정치를 한다.", next: "end_tyrant" }
                 ]
@@ -2960,6 +2961,7 @@
             end_coward: { type: 'ending', title: "BAD END: 비겁한 변명", desc: "도망친 곳에 낙원은 없습니다. 역사는 당신을 기억하지 않을 것입니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
             end_exile: { type: 'ending', title: "BAD END: 망명의 쓴잔", desc: "고국을 버리고 외국으로 망명했지만, 진정한 자유는 찾지 못했습니다. 역사는 당신을 망명자로 기억할 것입니다.", unlock: 'exile', choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
             end_salsu_fail: { type: 'ending', title: "BAD END: 무너진 유인 작전", desc: "을지문덕의 작전은 실패했습니다. 힘을 잃지 않은 수나라 대군이 다시 밀려왔고, 고구려는 끝내 수나라에 멸망하고 말았습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
+            end_hwaseong_fail: { type: 'ending', title: "BAD END: 멈춘 화성 공사", desc: "무거운 돌을 다루지 못해 사고와 지연이 잇따랐습니다. 화성은 완성되지 못했고, 정조의 개혁도 힘을 잃고 말았습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
             end_seohee_fail: { type: 'ending', title: "BAD END: 깨어진 담판", desc: "서희의 담판은 실패했습니다. 거란은 고려를 얕잡아 보고 80만 대군으로 밀고 내려왔고, 고려는 끝내 거란에 멸망하고 말았습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
             end_colony_khitan: { type: 'ending', title: "BAD END: 유목민의 목초지", desc: "고려는 사라지고 거란족의 말들이 뛰노는 땅이 되었습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
             end_traitor: { type: 'ending', title: "BAD END: 씻을 수 없는 오명", desc: "매국노라는 이름은 영원히 역사에 남을 것입니다.", unlock: 'traitor', choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
@@ -5644,10 +5646,11 @@
             overlay.classList.remove('hidden');
         }
     </script>
-    <script src="extras.js?v=0.051"></script>
-    <script src="hangul.js?v=0.051"></script>
-    <script src="imjin.js?v=0.051"></script>
-    <script src="seohee.js?v=0.051"></script>
-    <script src="salsu.js?v=0.051"></script>
+    <script src="extras.js?v=0.052"></script>
+    <script src="hangul.js?v=0.052"></script>
+    <script src="imjin.js?v=0.052"></script>
+    <script src="seohee.js?v=0.052"></script>
+    <script src="salsu.js?v=0.052"></script>
+    <script src="hwaseong.js?v=0.052"></script>
 </body>
 </html>

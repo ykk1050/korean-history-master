@@ -127,6 +127,7 @@ License: Creative Commons Zero (CC0) http://creativecommons.org/publicdomain/zer
 PixelLab(AI)으로 생성 - https://www.pixellab.ai/termsofservice
 서희 미니게임 그림 (sh_seohee.webp, sh_sosonnyeong.webp, sh_tent.webp): PixelLab(AI)으로 생성
 살수대첩 미니게임 그림 (ss_eulji.webp, ss_cav.webp, ss_sui.webp, ss_field.webp, ss_river.webp): PixelLab(AI)으로 생성
+수원 화성 미니게임 그림 (hs_jeong.webp, hs_frame.webp, hs_winch.webp, hs_pulley.webp, hs_stone.webp, hs_site.webp): PixelLab(AI)으로 생성
 
 ============================================================
 THIRD-PARTY NOTICES
