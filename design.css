@@ -1,0 +1,54 @@
+/* A안 「한지 그림책」: 본문은 고운돋움, 제목은 나눔명조. Tailwind 유틸리티를 이기도록 id 선택자를 쓴다. */
+body { font-family: 'Gowun Dodum', 'Nanum Myeongjo', sans-serif; }
+body.min-h-screen { padding-top: 6px; padding-bottom: 2px; gap: 4px; }
+
+#game-container { max-width: 1200px; background: #fbf5e6; border: 3px solid #8a5a2b; border-radius: 22px; }
+#game-header { background: #f3e6c8; color: #4a2f17; padding: 8px 22px; border-bottom: 2px solid #c9a367; box-shadow: none; gap: 12px; }
+#scene-title-header { font-family: 'Nanum Myeongjo', serif; font-weight: 800; color: #3b2412; font-size: clamp(19px, 2.2vw, 26px); word-break: keep-all; }
+#game-year { font-family: 'Nanum Myeongjo', serif; font-weight: 800; color: #9a3412; font-size: 22px; line-height: 1.3; }
+#game-header .tool-row { gap: 8px; margin-top: 2px; }
+#game-header .tool-row button { min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 2px solid #c9a367; background: #fffaf0; color: #4a2f17; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+#game-header .tool-row button.hidden { display: none; }
+#header-tools button { min-height: 44px; }
+#progress-bar.bg-amber-700 { background: #9a3412; }
+
+#scene-body { display: flex; flex-direction: row; align-items: stretch; gap: 22px; padding: 14px 22px; }
+#scene-art-col { width: 40%; flex: none; padding-top: 0; justify-content: center; }
+#scene-text-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+#scene-art-col #scene-icon { width: min(100%, calc(100dvh - 264px), 480px); min-width: 180px; height: auto; aspect-ratio: 1; margin-bottom: 6px; padding: 0; border-radius: 16px; border: 9px solid #fffdf7; background: #fffdf7; box-shadow: 0 10px 24px rgba(91, 58, 29, 0.28); }
+#scene-art-col #scene-icon.has-art img { border-radius: 8px; clip-path: inset(2% round 8px); }
+#era-name { font-family: 'Nanum Myeongjo', serif; font-size: 17px; font-weight: 800; color: #6b4423; }
+
+#scene-desc-box { background: transparent; border: 0; box-shadow: none; padding: 2px; margin-bottom: 12px; }
+#scene-desc { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.7; text-align: left; color: #2b1a0c; word-break: keep-all; }
+
+#choices { counter-reset: choice; }
+#choices > button { counter-increment: choice; display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 60px; margin-bottom: 0; padding: 8px 18px; text-align: left; background: #fffdf7; border: 2px solid #b98b52; border-radius: 14px; box-shadow: 0 4px 0 #b98b52; color: #2b1a0c; font-size: clamp(17px, 1.5vw, 19px); word-break: keep-all; transform: none; transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s; touch-action: manipulation; }
+#choices > button::before { content: counter(choice); flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #9a3412; color: #fff; font-family: 'Nanum Myeongjo', serif; font-weight: 800; }
+#choices > button.btn-special::before, #choices > button.no-num::before { content: none; }
+#choices > button.btn-special, #choices > button.no-num { justify-content: center; text-align: center; }
+@media (hover: hover) { #choices > button:hover { background: #fff7e6; } }
+#choices > button:active { transform: translateY(3px); box-shadow: 0 1px 0 #b98b52; }
+
+#game-footer { background: #f3e6c8; color: #6b4423; border-top: 2px solid #c9a367; padding: 5px 22px; font-size: 13px; }
+
+#credit-line { opacity: 1; margin-top: 0; padding: 0 14px; border-radius: 999px; background: rgba(255, 253, 247, 0.92); color: #44403c; font-size: 13px; text-align: center; }
+#credit-line a { padding-top: 12px; padding-bottom: 12px; color: #1e40af; }
+
+/* 선택 결과 창과 칭호 창도 같은 종이 색 */
+#choice-result-overlay > div { background: #fbf5e6; border: 3px solid #8a5a2b; color: #2b1a0c; word-break: keep-all; }
+#choice-result-title { font-family: 'Nanum Myeongjo', serif; font-weight: 800; color: #7c2d12; }
+#choice-result-desc { color: #2b1a0c; }
+#choice-result-proceed { min-height: 52px; background: #78350f; color: #fff; border-radius: 999px; font-weight: 800; }
+.modal-content { background: #fbf5e6; border: 3px solid #8a5a2b; }
+
+/* 세로로 세운 패드: 그림을 위에 크게 */
+@media (max-width: 900px) {
+    #scene-body { flex-direction: column; gap: 10px; padding: 12px 16px; }
+    #scene-art-col, #scene-text-col { width: 100%; }
+    #scene-art-col #scene-icon { width: min(100%, 460px, 42dvh); aspect-ratio: 1; }
+}
+@media (max-width: 600px) {
+    #game-header { padding: 6px 12px; }
+    #scene-art-col #scene-icon { width: 9rem; min-width: 0; border-width: 6px; }
+}

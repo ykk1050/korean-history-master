@@ -272,7 +272,7 @@
         if (data.type === 'ending') {
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'w-full py-4 px-6 rounded-lg font-bold text-lg mb-3 btn-card min-h-[64px]';
+            b.className = 'w-full py-4 px-6 rounded-lg font-bold text-lg mb-3 btn-card min-h-[64px] no-num';
             b.textContent = '📜 내 역사 연표 보기';
             b.onclick = openTimeline;
             document.getElementById('choices').appendChild(b);

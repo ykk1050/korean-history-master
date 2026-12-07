@@ -6,7 +6,7 @@
     <title>역사의 선택: 광복을 향하여</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700;800&display=swap');
         
         body {
             font-family: 'Nanum Myeongjo', serif;
@@ -213,7 +213,7 @@
         }
         .ahn-lights {
             position: absolute;
-            top: 128px;
+            top: 176px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
@@ -250,33 +250,6 @@
             box-shadow: 0 12px 22px rgba(0,0,0,0.45);
             z-index: 2;
             touch-action: manipulation;
-        }
-        .ahn-result {
-            position: absolute;
-            inset: 0;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            gap: 12px;
-            background: rgba(0,0,0,0.8);
-            color: #fff;
-            z-index: 8;
-            text-align: center;
-            padding: 20px;
-        }
-        .ahn-result h3 { word-break: keep-all;
-            font-size: clamp(26px, 4vw, 38px);
-            font-weight: 800;
-        }
-        .ahn-result button {
-            padding: 12px 24px;
-            border-radius: 12px;
-            font-weight: 800;
-            border: 2px solid rgba(255,255,255,0.3);
-            background: linear-gradient(90deg, #2563eb, #22d3ee);
-            color: #fff;
-            box-shadow: 0 10px 18px rgba(0,0,0,0.35);
         }
         .ahn-lane {
             position: absolute;
@@ -441,26 +414,6 @@
         @media (hover: hover) and (pointer: fine) {
             .heung-virtual-controls { display: none; }
         }
-        #heung-result, #heung-fail {
-            position: absolute;
-            inset: 0;
-            background: rgba(0,0,0,0.86);
-            z-index: 20;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            gap: 14px;
-        }
-        #heung-result h2, #heung-fail h2 {
-            font-size: clamp(28px, 4vw, 44px);
-            font-weight: 800;
-            color: #fbbf24;
-        }
-        #heung-fail h2 { color: #f87171; }
         .heung-btn {
             padding: 14px 24px;
             border-radius: 14px;
@@ -748,29 +701,6 @@
             transform: scale(0.97);
             background: rgba(255,255,255,0.12);
         }
-        .faction-result {
-            position: absolute;
-            inset: 0;
-            background: rgba(0,0,0,0.8);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            text-align: center;
-            padding: 20px;
-            gap: 16px;
-        }
-        .faction-result h2 {
-            font-size: clamp(28px, 4vw, 42px);
-            font-weight: 800;
-            color: #fbbf24;
-            text-shadow: 0 3px 8px rgba(0,0,0,0.5);
-        }
-        .faction-result p {
-            font-size: clamp(16px, 2.6vw, 22px);
-            line-height: 1.6;
-            color: #f5f5f5;
-        }
         @media (max-width: 900px) {
             .faction-board {
                 grid-template-columns: 1fr;
@@ -778,15 +708,17 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="extras.css?v=0.061">
-    <link rel="stylesheet" href="hangul.css?v=0.061">
-    <link rel="stylesheet" href="imjin.css?v=0.061">
-    <link rel="stylesheet" href="seohee.css?v=0.061">
-    <link rel="stylesheet" href="salsu.css?v=0.061">
-    <link rel="stylesheet" href="hwaseong.css?v=0.061">
-    <link rel="stylesheet" href="daedong.css?v=0.061">
-    <link rel="stylesheet" href="march.css?v=0.061">
-    <link rel="stylesheet" href="dictionary.css?v=0.061">
+    <link rel="stylesheet" href="extras.css?v=0.062">
+    <link rel="stylesheet" href="oldgames.css?v=0.062">
+    <link rel="stylesheet" href="hangul.css?v=0.062">
+    <link rel="stylesheet" href="imjin.css?v=0.062">
+    <link rel="stylesheet" href="seohee.css?v=0.062">
+    <link rel="stylesheet" href="salsu.css?v=0.062">
+    <link rel="stylesheet" href="hwaseong.css?v=0.062">
+    <link rel="stylesheet" href="daedong.css?v=0.062">
+    <link rel="stylesheet" href="march.css?v=0.062">
+    <link rel="stylesheet" href="dictionary.css?v=0.062">
+    <link rel="stylesheet" href="design.css?v=0.062">
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen p-2 md:p-4 gap-4">
     <!-- 웅녀 미니게임 오버레이 -->
@@ -803,19 +735,6 @@
         <!-- 게임 영역 -->
         <div id="mg-game-area" class="w-full h-full absolute top-0 left-0 overflow-hidden"></div>
 
-        <!-- 결과 메시지 -->
-        <div id="mg-result" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-black/80 z-50 text-white text-center p-8 transition-opacity duration-500">
-            <h2 class="text-5xl font-bold mb-8 text-yellow-400 animate-bounce">🐻 인내의 결실 🎉</h2>
-            <p class="text-2xl mb-12 leading-loose">
-                곰이 사람으로 변하는데 성공하여<br>
-                환웅과 결혼하고,<br>
-                <span class="font-bold text-yellow-200">단군왕검</span>이 태어나<br>
-                고조선을 세웠습니다!
-            </p>
-            <button id="mg-proceed-btn" class="px-10 py-5 bg-blue-600 hover:bg-blue-500 text-white rounded-full text-2xl font-bold transition transform hover:scale-105 shadow-xl border-4 border-blue-400">
-                역사 계속하기 ▶
-            </button>
-        </div>
     </div>
 
     <!-- 주몽 강 건너기 미니게임 오버레이 -->
@@ -841,32 +760,6 @@
             <div class="v-btn v-right" data-dir="right">▶</div>
         </div>
 
-        <!-- 결과 메시지 -->
-        <div id="rg-result" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-black/80 z-50 text-white text-center p-8 transition-opacity duration-500">
-            <h2 class="text-5xl font-bold mb-8 text-blue-400 animate-bounce">🌊 탈출 성공! 🐎</h2>
-            <p class="text-2xl mb-12 leading-loose">
-                주몽이 부여의 왕자들로부터<br>
-                무사히 탈출했습니다!<br><br>
-                <span class="font-bold text-yellow-200">주몽은 졸본으로 향합니다!</span>
-            </p>
-            <button id="rg-proceed-btn" class="px-10 py-5 bg-blue-600 hover:bg-blue-500 text-white rounded-full text-2xl font-bold transition transform hover:scale-105 shadow-xl border-4 border-blue-400">
-                고구려 건국하기 ▶
-            </button>
-        </div>
-
-        <!-- 실패 메시지 -->
-        <div id="rg-failure" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-black/90 z-50 text-white text-center p-8 transition-opacity duration-500">
-            <h2 class="text-5xl font-bold mb-8 text-red-400 animate-pulse">💔 탈출 실패 😢</h2>
-            <p class="text-2xl mb-12 leading-loose">
-                물고기와 자라가 모두 사라져<br>
-                강을 건너지 못했습니다.<br><br>
-                <span class="font-bold text-red-300">주몽은 부여 왕자들에게 잡혔습니다.<br>
-                고구려의 역사는 강물 속으로 사라졌습니다.</span>
-            </p>
-            <button id="rg-restart-btn" class="px-10 py-5 bg-red-600 hover:bg-red-500 text-white rounded-full text-2xl font-bold transition transform hover:scale-105 shadow-xl border-4 border-red-400">
-                처음부터 다시 시작 🔄
-            </button>
-        </div>
     </div>
 
     <!-- 탕평책 균형 미니게임 오버레이 -->
@@ -874,7 +767,7 @@
         <div class="bg-layer"></div>
         <div class="faction-wrapper">
             <div class="faction-topbar">
-                <div class="text-xl md:text-2xl font-extrabold drop-shadow">탕평책: 적은 쪽의 신하를 등용해 두 당파의 차이를 3명 이하로 지키세요. 균형이 깨지면 모은 시간이 줄어요.</div>
+                <div class="text-xl md:text-2xl font-extrabold drop-shadow">탕평책: 적은 쪽의 신하를 등용해 두 당파의 차이를 3명 이하로 지키세요. 차이가 4초 넘게 계속 벌어지면 ❤ 하나를 잃어요.</div>
                 <div class="faction-gauge">
                     <div id="faction-balance-bar" class="faction-gauge-bar" style="width: 50%;"></div>
                 </div>
@@ -883,6 +776,7 @@
                         균형 유지 시간: <span id="faction-balance-time">0</span>
                         <span id="faction-balance-target"> / 30초</span>
                     </span>
+                    <span id="faction-hearts"></span>
                     <span id="faction-unbalance-text" class="hidden">
                         균형 깨짐! <span id="faction-unbalance-left">3</span>초 후 게임 오버
                     </span>
@@ -905,12 +799,6 @@
                 <button id="soron-btn" class="faction-btn bg-blue-600/60 hover:bg-blue-500/60">소론 등용</button>
             </div>
 
-            <div id="faction-result" class="faction-result">
-                <h2>🎉 균형 달성!</h2>
-                <p>여러 당파의 신하들의 숫자가 고르게 분배되었습니다.<br>
-                탕평책이 효과를 발휘하여 조선이 더 나은 나라가 됩니다!</p>
-                <button id="faction-proceed-btn" class="px-8 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl border border-white/30 shadow-xl">진행하기 ▶</button>
-            </div>
         </div>
     </div>
 
@@ -938,26 +826,6 @@
                 <div class="heung-vbtn heung-vright" data-dir="right">▶</div>
             </div>
 
-            <!-- 성공 -->
-            <div id="heung-result">
-                <h2>척화비 완성! 🎉</h2>
-                <p class="text-lg leading-relaxed">
-                    척화비가 완성되어 조선의 모든 백성들이<br>
-                    서양 세력을 막고자 하는 대원군의 뜻을 알게 되었습니다!<br><br>
-                    앞으로 조선의 운명은?
-                </p>
-                <button id="heung-proceed-btn" class="heung-btn">진행하기 ▶</button>
-            </div>
-
-            <!-- 실패 -->
-            <div id="heung-fail">
-                <h2>목숨을 모두 잃었습니다…</h2>
-                <p class="text-lg leading-relaxed">
-                    이양선에 맞서다 쓰러졌습니다.<br>
-                    다시 시작하여 개국: 하늘의 뜻을 잇다부터 선택하세요.
-                </p>
-                <button id="heung-restart-btn" class="heung-btn fail">처음으로 돌아가기 🔄</button>
-            </div>
         </div>
     </div>
 
@@ -968,7 +836,8 @@
                 <div class="ahn-darken"></div>
                 <div class="ahn-hud">
                     <h2>탕! 탕! 탕! 리듬에 맞춰 사격</h2>
-                    <div class="text-sm text-amber-200">불빛이 선 위를 지날 때 발사 버튼을 눌러 주세요 (3회 · 헛발은 한 번까지)</div>
+                    <div class="text-sm text-amber-200">불빛이 선 위를 지날 때 발사 버튼을 눌러 주세요 (3번 명중하면 성공)</div>
+                    <div id="ahn-hearts" class="text-2xl"></div>
                     <div class="text-xs text-stone-200 opacity-80">성공하면 "코레아 우라!"</div>
                 </div>
                 <div class="ahn-lane">
@@ -980,16 +849,6 @@
                     <div class="ahn-light" id="ahn-light-3"></div>
                 </div>
                 <button id="ahn-hit-btn" class="ahn-btn">발사 / 박자 입력</button>
-                <div id="ahn-result-ok" class="ahn-result">
-                    <h3>🎯 명중! 코레아 우라!</h3>
-                    <p>세 발을 정확히 명중했습니다. 이토 히로부미를 사살하였습니다.</p>
-                    <button id="ahn-proceed-btn">다음으로 ▶</button>
-                </div>
-                <div id="ahn-result-fail" class="ahn-result">
-                    <h3>💥 이토 히로부미를 사살하는데 실패하고 안중근은 붙잡혔습니다.</h3>
-                    <p>다시 시도해 보세요.</p>
-                    <button id="ahn-retry-btn">다시 도전</button>
-                </div>
             </div>
         </div>
     </div>
@@ -1066,7 +925,7 @@
     <div class="max-w-4xl w-full bg-white rounded-xl shadow-2xl overflow-hidden border border-stone-300 relative fade-in" id="game-container">
         
         <!-- 상단 헤더 -->
-        <div class="bg-stone-900 text-stone-200 px-6 py-4 flex justify-between items-center shadow-md z-10 relative">
+        <div id="game-header" class="flex justify-between items-center z-10 relative">
             <div class="flex flex-col">
                 <span id="current-era-badge" class="text-xs font-bold px-2 py-1 rounded mb-1 w-fit bg-stone-600">시대 미정</span>
                 <span id="scene-title-header" class="font-bold text-lg md:text-xl text-stone-100">게임 시작</span>
@@ -1088,10 +947,10 @@
         </div>
 
         <!-- 메인 콘텐츠 -->
-        <div class="p-6 md:p-10 flex flex-col md:flex-row gap-8">
+        <div id="scene-body">
             
             <!-- 왼쪽: 이미지/아이콘 영역 -->
-            <div class="md:w-1/4 flex flex-col items-center justify-start pt-4">
+            <div id="scene-art-col" class="flex flex-col items-center">
                 <div id="scene-icon" class="w-24 h-24 md:w-32 md:h-32 rounded-full bg-stone-50 flex items-center justify-center text-6xl md:text-7xl shadow-inner border-4 border-stone-200 mb-4">
                     📜
                 </div>
@@ -1099,9 +958,8 @@
             </div>
 
             <!-- 오른쪽: 텍스트 및 선택지 -->
-            <div class="md:w-3/4">
-                <div class="bg-stone-50 p-6 rounded-lg border border-stone-200 mb-6 shadow-sm relative">
-                    <span class="absolute top-0 left-0 text-4xl text-stone-200 p-2 transform -translate-y-2 -translate-x-2">❝</span>
+            <div id="scene-text-col">
+                <div id="scene-desc-box" class="relative">
                     <p id="scene-desc" class="text-lg leading-loose text-stone-800 break-keep text-justify relative z-10">
                         환영합니다. 당신은 이제 반만년 역사의 결정적인 순간마다 개입하게 됩니다.<br><br>
                         교과서의 요약된 문장이 아닌, 생생한 역사의 현장 속에서 올바른 선택을 해주십시오. 당신의 선택 하나하나가 이 땅의 운명을 바꿀 것입니다.
@@ -1118,7 +976,7 @@
         </div>
 
         <!-- 하단 푸터 -->
-        <div class="bg-stone-100 p-3 text-center text-xs text-stone-400 border-t border-stone-200 flex justify-between px-8">
+        <div id="game-footer" class="flex justify-between">
             <span>⚜️ 한국사 대서사시</span>
             <span id="turn-count">Turn: 0</span>
         </div>
@@ -1198,27 +1056,14 @@
                 <button id="defense-start-btn" class="px-10 py-4 bg-amber-600 hover:bg-amber-500 rounded-full text-2xl font-bold border-4 border-amber-300">싸우러 가기 🏹</button>
             </div>
 
-            <!-- 결과 메시지 -->
-            <div id="defense-result" class="hidden absolute inset-0 bg-black/90 flex flex-col items-center justify-center text-white text-center p-8">
-                <h2 class="text-4xl font-bold mb-5 text-red-400">⚔️ 성이 무너졌습니다</h2>
-                <p class="text-xl leading-loose mb-6 break-keep max-w-2xl">
-                    삼별초는 몽골군 <span id="defense-final-score" class="font-bold text-sky-300">0</span>명을 물리치며 끝까지 싸웠지만,<br>
-                    1273년 제주도에서 고려·몽골 연합군에게 무너졌습니다.<br>
-                    <span class="font-bold text-yellow-200">그 뒤 고려는 원(몽골)의 간섭을 받게 되었지만,<br>
-                    끝까지 맞선 정신은 남았습니다.</span>
-                </p>
-                <button id="defense-proceed-btn" class="px-10 py-5 bg-blue-600 hover:bg-blue-500 text-white rounded-full text-2xl font-bold transition transform hover:scale-105 shadow-xl border-4 border-blue-400">
-                    다음으로 진행하기 ▶
-                </button>
-            </div>
         </div>
     </div>
 
-    <div class="text-xs text-stone-400 opacity-70 mt-2 font-sans select-none">
+    <div id="credit-line" class="select-none">
         역사의 선택: 광복을 향해서 · <span id="app-credit"></span> · <a href="credits.html" target="_blank" rel="noopener" class="underline inline-block py-3 px-2">출처와 라이선스</a>
 
     <script>
-        const VERSION = '0.061';
+        const VERSION = '0.062';
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('app-credit').textContent = `Created by gamtudyssam using AI · ${VERSION}`;
         });
@@ -2852,7 +2697,7 @@
                 type: 'crisis', badge: 'badge-crisis', title: "실제와 다른 역사: 얼빠진 민족",
                 desc: "말과 글이 사라지자 우리의 역사와 정신도 희미해져 갑니다. 사람들은 창씨개명한 이름(일본어 이름)으로 서로를 부르며 일본인으로 동화되기 직전입니다.",
                 choices: [
-                    { text: "해방 직후, 서울역 창고에서 기적적으로 원고를 찾아 우리말 큰사전을 편찬하여 우리 글을 보존한다.", next: "colonial_army_create", noMinigame: true }, // 극적 회복 (원고를 태운 길이라 낱말 게임 없음)
+                    { text: "흩어진 학자들과 몰래 다시 모여, 기억을 더듬어 우리말 원고를 처음부터 다시 쓴다.", next: "colonial_army_create", noMinigame: true }, // 회복 (원고를 태운 길이라 낱말 게임 없음)
                     { text: "일본어를 모국어로 받아들인다.", next: "end_culture_lost" },
                     { text: "만주로 떠나 우리말을 쓰는 마을을 만든다.", next: "end_coward" }
                 ]
@@ -2963,6 +2808,12 @@
             end_weakness: { type: 'ending', title: "BAD END: 나약한 국가", desc: "스스로를 지킬 힘이 없는 나라는 결국 잡아먹혔습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
             end_coward: { type: 'ending', title: "BAD END: 비겁한 변명", desc: "도망친 곳에 낙원은 없습니다. 역사는 당신을 기억하지 않을 것입니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
             end_exile: { type: 'ending', title: "BAD END: 망명의 쓴잔", desc: "고국을 버리고 외국으로 망명했지만, 진정한 자유는 찾지 못했습니다. 역사는 당신을 망명자로 기억할 것입니다.", unlock: 'exile', choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
+            end_bear_fail: { type: 'ending', title: "BAD END: 끝나지 않은 인내", desc: "곰은 끝내 사람이 되지 못했습니다. 웅녀도 단군왕검도 나타나지 않았고, 고조선의 이야기는 시작되지 못했습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
+            end_river_fail: { type: 'ending', title: "BAD END: 건너지 못한 강", desc: "주몽은 강을 건너지 못하고 뒤쫓아온 부여 사람들에게 붙잡혔습니다. 고구려는 세워지지 못했습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
+            end_defense_fail: { type: 'ending', title: "BAD END: 일찍 무너진 성", desc: "삼별초의 성은 몽골의 총공격이 오기도 전에 무너졌습니다. 끝까지 맞선 이야기는 후대에 전해지지 못했고, 고려 사람들의 저항 의지도 꺾이고 말았습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
+            end_faction_fail: { type: 'ending', title: "BAD END: 다시 시작된 당파 싸움", desc: "한쪽 당파만 조정을 차지하자 보복이 보복을 불렀습니다. 영조의 탕평책은 무너지고 나라의 힘은 크게 약해졌습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
+            end_heung_fail: { type: 'ending', title: "BAD END: 세우지 못한 척화비", desc: "척화비는 끝내 세워지지 못했습니다. 아무런 준비 없이 밀려든 서양 세력에게 조선은 나라의 문과 권리를 한꺼번에 빼앗기고 말았습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
+            end_ahn_fail: { type: 'ending', title: "BAD END: 울리지 못한 총성", desc: "거사는 실패하고 안중근은 그 자리에서 붙잡혔습니다. 하얼빈의 총성은 울려 퍼지지 못했고, 우리의 독립 의지도 세계에 알려지지 못했습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
             end_salsu_fail: { type: 'ending', title: "BAD END: 무너진 유인 작전", desc: "을지문덕의 작전은 실패했습니다. 힘을 잃지 않은 수나라 대군이 다시 밀려왔고, 고구려는 끝내 수나라에 멸망하고 말았습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
             end_language_fail: { type: 'ending', title: "BAD END: 나오지 못한 사전", desc: "우리말 큰사전 원고는 끝내 완성되지 못했습니다. 말과 글을 모아 둘 그릇을 잃은 채, 많은 우리말이 사람들의 기억에서 하나둘 잊혀 갔습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
             end_march_fail: { type: 'ending', title: "BAD END: 전해지지 못한 선언서", desc: "독립 선언서는 끝내 사람들에게 닿지 못했습니다. 만세의 함성은 터져 나오지 못했고, 우리 민족의 독립 의지도 세상에 알려지지 못한 채 일제의 무단 통치는 더욱 굳어졌습니다.", choices: [{ text: "다시 도전", next: "start", style: "restart" }] },
@@ -3329,9 +3180,9 @@
                 title: "선택 결과: 말모이 사수",
                 desc: "학자들이 목숨 걸고 원고를 지켜 우리말과 정신의 불씨를 살렸습니다."
             },
-            "해방 직후, 서울역 창고에서 기적적으로 원고를 찾아 우리말 큰사전을 편찬하여 우리 글을 보존한다.": {
-                title: "선택 결과: 우리말 되살리기",
-                desc: "잃어버린 원고를 되찾아 사전을 완성하며, 민족의 언어와 정체성을 지켜냈습니다."
+            "흩어진 학자들과 몰래 다시 모여, 기억을 더듬어 우리말 원고를 처음부터 다시 쓴다.": {
+                title: "선택 결과: 다시 쓰는 원고",
+                desc: "학자들이 힘을 모아 원고를 다시 쓰기 시작하며, 우리말을 지킬 불씨를 되살렸습니다."
             },
             "차별에 대항하며 부패한 관리를 처단하고, 물러났던 흥선대원군을 다시 모셔와 개화 정책에 반대한다.": {
                 title: "선택 결과: 군란 진압",
@@ -3391,11 +3242,13 @@
         let mgLives = 3;
         let mgScore = 0;
         let mgActive = false;
+        const BEAR_TIME = 60, BEAR_LIVES = 4;   // 이야기 모드
         let mgNextScene = "";
         
         // --- 주몽 강 건너기 미니게임 변수 ---
         let rgInterval;
         let rgActive = false;
+        let rgRun = 0; // 몇 번째 판인지 (지난 판의 타이머를 무시한다)
         // 격자 시스템 (4행 12열)
         const RG_ROWS = 4;
         const RG_COLS = 12;
@@ -3420,24 +3273,6 @@
         let defenseSpawnWait = 0;
         const DEFENSE_TICK = 0.05;
         const DEFENSE_MAX_MONGOLS = 40;
-        // 방어전 진행 버튼 재바인딩 유틸
-        function bindDefenseProceedBtn() {
-            const btn = document.getElementById('defense-proceed-btn');
-            if (!btn) return;
-            const newBtn = btn.cloneNode(true);
-            btn.parentNode.replaceChild(newBtn, btn);
-            newBtn.addEventListener('click', () => {
-                const win = document.getElementById('defense-game-window');
-                if (win) {
-                    win.classList.add('hidden');
-                    win.style.display = 'none';
-                }
-                lockBodyScroll(false);
-                // mgNextScene가 비어 있을 때를 대비한 안전장치
-                renderScene(mgNextScene || 'start');
-            });
-        }
-
         // --- 탕평책 균형 미니게임 변수 ---
         const FACTION_ROWS = 4;
         const FACTION_COLS = 5;
@@ -3454,6 +3289,10 @@
         let factionBalanceTime = 0;
         let factionUnbalanceLeft = 0; // 아케이드: 균형을 되찾기까지 남은 초(3→2→1→0)
         let factionTimeouts = [];
+        const FACTION_BREAK = 4;   // 이야기 모드: 차이가 이만큼(초) 계속 벌어져 있으면 ❤ 하나
+        const FACTION_LIVES = 3;
+        let factionLives = FACTION_LIVES;
+        let factionBreak = 0;
 
         // --- 흥선대원군 척화비 미니게임 변수 ---
         const HG_ROWS = 36;
@@ -3485,7 +3324,8 @@
         let ahnActive = false;
         let ahnBeats = [];
         let ahnCurrent = 0;
-        let ahnStray = 0; // 헛발 수 (한 번까지 봐줌)
+        const AHN_LIVES = 3;
+        let ahnLives = AHN_LIVES; // 이야기 모드: 놓치거나 헛쏘면 하나씩 줄어든다
         let ahnAllowHit = false;
         let ahnTimeouts = [];
         let ahnNotes = [];
@@ -3504,14 +3344,11 @@
             lockBodyScroll(true);
 
             const gameWindow = document.getElementById('defense-game-window');
-            const resultEl = document.getElementById('defense-result');
             const gameArea = document.getElementById('defense-game-area');
 
             gameWindow.classList.remove('hidden');
             gameWindow.style.display = 'flex';
-            // 지난 판의 결과 화면이 남아 있지 않게 완전히 되돌린다
-            resultEl.classList.add('hidden');
-            resultEl.style.display = '';
+            // 지난 판의 흔적을 지운다
             document.getElementById('defense-alert').classList.add('hidden');
             gameArea.querySelectorAll('.defense-mongol, .defense-arrow').forEach(el => el.remove());
 
@@ -3520,7 +3357,6 @@
             defenseMongols = [];
             updateDefenseUI();
 
-            bindDefenseProceedBtn();
             document.getElementById('defense-achievement-btn').onclick = showTitles;
 
             // 설명을 읽고 직접 시작한다
@@ -3674,10 +3510,8 @@
                 return;
             }
 
-            document.getElementById('defense-final-score').textContent = defenseScore;
-            const resultEl = document.getElementById('defense-result');
-            resultEl.classList.remove('hidden');
-            resultEl.style.display = 'flex';
+            // 총공격이 오기까지 버티면 성공, 그 전에 성이 무너지면 BAD END
+            oldGameEnd('defense_game', defenseTime >= DEFENSE_FINAL_ATTACK, `물리친 몽골군 <b>${defenseScore}</b>명`);
         }
 
         function startMinigame(gameType, nextScene) {
@@ -3711,6 +3545,8 @@
             factionSurge = Math.random() < 0.5 ? 'noron' : 'soron';
             factionSurgeLeft = 9;
             factionNextHire = 0;
+            factionLives = FACTION_LIVES;
+            factionBreak = 0;
 
             // DOM 요소 초기화
             const noronGrid = document.getElementById('noron-grid');
@@ -3724,13 +3560,10 @@
             console.log('탕평책 게임 시작 - arcadeMode:', arcadeMode, 'mgNextScene:', mgNextScene);
 
             const overlay = document.getElementById('faction-game-overlay');
-            const resultEl = document.getElementById('faction-result');
-            const proceedBtn = document.getElementById('faction-proceed-btn');
             const noronBtn = document.getElementById('noron-btn');
             const soronBtn = document.getElementById('soron-btn');
 
             overlay.style.display = 'block';
-            resultEl.style.display = 'none';
             noronBtn.style.opacity = '';
             soronBtn.style.opacity = '';
 
@@ -3746,14 +3579,6 @@
             const newSoronBtn = soronBtn.cloneNode(true);
             soronBtn.parentNode.replaceChild(newSoronBtn, soronBtn);
             newSoronBtn.addEventListener('click', () => hireFaction('soron'));
-
-            const newProceedBtn = proceedBtn.cloneNode(true);
-            proceedBtn.parentNode.replaceChild(newProceedBtn, proceedBtn);
-            newProceedBtn.addEventListener('click', () => {
-                document.getElementById('faction-game-overlay').style.display = 'none';
-                lockBodyScroll(false);
-                renderScene(mgNextScene);
-            });
 
             // 정기 스폰 & 균형 체크
             factionSpawnInterval = setInterval(() => {
@@ -3869,8 +3694,16 @@
             } else {
                 // 스토리: /30초 표기
                 if (targetEl) targetEl.style.display = '';
-                if (unbalanceWrap) unbalanceWrap.classList.add('hidden');
+                if (unbalanceWrap) {
+                    unbalanceWrap.classList.add('hidden');
+                }
+                const heartsEl = document.getElementById('faction-hearts');
+                if (heartsEl) heartsEl.textContent = '❤️'.repeat(Math.max(0, factionLives)) + '🤍'.repeat(FACTION_LIVES - Math.max(0, factionLives)) +
+                    (factionBreak ? ` 차이가 커요! ${FACTION_BREAK - factionBreak}초 안에 맞추세요` : '');
             }
+
+            const heartsEl2 = document.getElementById('faction-hearts');
+            if (heartsEl2) heartsEl2.style.display = arcadeMode ? 'none' : '';
 
             const bar = document.getElementById('faction-balance-bar');
             if (bar) bar.style.width = `${Math.round(balanceRatio * 100)}%`;
@@ -3885,10 +3718,18 @@
             if (diff <= FACTION_TOLERANCE) {
                 // 균형 유지 중
                 factionBalanceTime++;
+                factionBreak = 0;
                 if (arcadeMode) factionUnbalanceLeft = 0;
             } else {
                 // 이야기 모드: 균형이 깨져 있으면 모은 시간이 줄어든다
-                if (!arcadeMode) factionBalanceTime = Math.max(0, factionBalanceTime - 2);
+                if (!arcadeMode) {
+                    factionBalanceTime = Math.max(0, factionBalanceTime - 2);
+                    if (++factionBreak >= FACTION_BREAK) {
+                        factionBreak = 0;
+                        factionLives--;
+                        window.gameSfx && window.gameSfx('crisis');
+                    }
+                }
                 // 균형 깨짐 (아케이드에서만 3초 카운트다운)
                 if (arcadeMode) {
                     if (factionUnbalanceLeft === 0) factionUnbalanceLeft = 3; // 즉시 3초부터 표시
@@ -3905,7 +3746,9 @@
                 }
             } else {
                 if (factionBalanceTime >= FACTION_TARGET) {
-                    endFactionGame();
+                    endFactionGame(true);
+                } else if (factionLives <= 0) {
+                    endFactionGame(false);
                 }
             }
         }
@@ -3918,8 +3761,7 @@
                 return;
             }
 
-            const resultEl = document.getElementById('faction-result');
-            resultEl.style.display = 'flex';
+            oldGameEnd('faction_balance_game', success);
         }
 
         // --- 흥선대원군 척화비 미니게임 (Qix 스타일) ---
@@ -3942,14 +3784,10 @@
             lockBodyScroll(true);
 
             const overlay = document.getElementById('heung-game-overlay');
-            const resultEl = document.getElementById('heung-result');
-            const failEl = document.getElementById('heung-fail');
             const area = document.getElementById('heung-game-area');
             const mask = document.getElementById('heung-mask');
 
             overlay.style.display = 'block';
-            resultEl.style.display = 'none';
-            failEl.style.display = 'none';
 
             // 캔버스/셀 크기 설정 (배율에 맞춰 Monument 비율 유지)
             const rect = area.getBoundingClientRect();
@@ -4569,11 +4407,7 @@
                 return;
             }
 
-            if (success) {
-                document.getElementById('heung-result').style.display = 'flex';
-            } else {
-                document.getElementById('heung-fail').style.display = 'flex';
-            }
+            oldGameEnd('heung_game', success);
         }
 
         let ahnArcadeInterval;
@@ -4583,25 +4417,19 @@
             stopAhnGame();
             ahnActive = true;
             ahnCurrent = 0;
-            ahnStray = 0;
+            ahnLives = AHN_LIVES;
             ahnNotes = [];
             ahnNextScene = mgNextScene;
             lockBodyScroll(true);
 
             const overlay = document.getElementById('ahn-game-overlay');
-            const ok = document.getElementById('ahn-result-ok');
-            const fail = document.getElementById('ahn-result-fail');
             const lights = [1,2,3].map(i => document.getElementById(`ahn-light-${i}`));
 
             overlay.style.display = 'block';
-            ok.style.display = 'none';
-            fail.style.display = 'none';
             lights.forEach(l => l.classList.remove('active'));
 
             // 버튼 재바인딩
             const hitBtn = document.getElementById('ahn-hit-btn');
-            const proceed = document.getElementById('ahn-proceed-btn');
-            const retry = document.getElementById('ahn-retry-btn');
 
             const newHit = hitBtn.cloneNode(true);
             hitBtn.parentNode.replaceChild(newHit, hitBtn);
@@ -4609,22 +4437,6 @@
             newHit.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
                 handleAhnHit();
-            });
-
-            const newProceed = proceed.cloneNode(true);
-            proceed.parentNode.replaceChild(newProceed, proceed);
-            newProceed.addEventListener('click', () => {
-                stopAhnGame();
-                overlay.style.display = 'none';
-                lockBodyScroll(false);
-                renderScene(ahnNextScene);
-            });
-
-            const newRetry = retry.cloneNode(true);
-            retry.parentNode.replaceChild(newRetry, retry);
-            newRetry.addEventListener('click', () => {
-                stopAhnGame();
-                startAhnGame();
             });
 
             recalcAhnLayout();
@@ -4635,6 +4447,7 @@
                 spawnAhnArcadeNote(); // 즉시 하나 생성
                 ahnArcadeInterval = setInterval(spawnAhnArcadeNote, 1200);
             } else {
+                updateAhnHearts();
                 ahnBeats = generateBeats();
                 scheduleAhnBeats();
             }
@@ -4689,28 +4502,40 @@
         }
 
         function scheduleAhnBeats() {
+            ahnBeats.forEach(beat => ahnTimeouts.push(setTimeout(spawnAhnNote, 600 + beat)));
+        }
+
+        function spawnAhnNote() {
+            if (!ahnActive) return;
             const lane = document.querySelector('.ahn-lane');
-            ahnBeats.forEach((beat, idx) => {
-                const timeoutId = setTimeout(() => {
-                    if (!ahnActive) return;
-                    const note = document.createElement('div');
-                    note.className = 'ahn-note';
-                    // 속도: fast/normal/slow 랜덤
-                    const speedType = Math.random();
-                    let speed = 5.2;
-                    if (speedType < 0.33) { speed = 6.4; note.classList.add('fast'); }
-                    else if (speedType > 0.66) { speed = 4.1; note.classList.add('slow'); }
+            const note = document.createElement('div');
+            note.className = 'ahn-note';
+            // 속도: fast/normal/slow 랜덤
+            const speedType = Math.random();
+            let speed = 5.2;
+            if (speedType < 0.33) { speed = 6.4; note.classList.add('fast'); }
+            else if (speedType > 0.66) { speed = 4.1; note.classList.add('slow'); }
 
-                    // 좌우 살짝 랜덤
-                    const laneWidth = lane.getBoundingClientRect().width;
-                    const offset = (Math.random() - 0.5) * (laneWidth * 0.18);
-                    note.style.left = `calc(50% + ${offset}px)`;
-                    lane.appendChild(note);
+            // 좌우 살짝 랜덤
+            const laneWidth = lane.getBoundingClientRect().width;
+            const offset = (Math.random() - 0.5) * (laneWidth * 0.18);
+            note.style.left = `calc(50% + ${offset}px)`;
+            lane.appendChild(note);
 
-                    ahnNotes.push({ el: note, y: -80, speed, hit: false });
-                }, beat);
-                ahnTimeouts.push(timeoutId);
-            });
+            ahnNotes.push({ el: note, y: -80, speed, hit: false });
+        }
+
+        function updateAhnHearts() {
+            const el = document.getElementById('ahn-hearts');
+            if (el) el.textContent = arcadeMode ? '' : '❤️'.repeat(Math.max(0, ahnLives)) + '🤍'.repeat(AHN_LIVES - Math.max(0, ahnLives));
+        }
+
+        function loseAhnLife(message) {
+            ahnLives--;
+            updateAhnHearts();
+            window.gameSfx && window.gameSfx('crisis');
+            if (ahnLives <= 0) finishAhnGame();
+            else showToast(message);
         }
 
         function handleAhnHit() {
@@ -4744,10 +4569,13 @@
                     finishAhnGame();
                 }
             } else {
-                // 때가 아닌데 쏘면 헛발: 한 번은 봐주고 두 번째는 실패
-                ahnStray++;
-                if (ahnStray >= 2) finishAhnGame();
-                else showToast('아직이에요! 한 번 더 헛쏘면 실패합니다.');
+                // 때가 아닌데 쏘면 헛발
+                if (arcadeMode) {
+                    if (--ahnLives <= AHN_LIVES - 2) finishAhnGame();
+                    else showToast('아직이에요! 한 번 더 헛쏘면 실패합니다.');
+                } else {
+                    loseAhnLife('아직이에요! ❤ 하나를 잃었어요.');
+                }
             }
         }
 
@@ -4762,14 +4590,8 @@
                 return;
             }
 
-            const ok = document.getElementById('ahn-result-ok');
-            const fail = document.getElementById('ahn-result-fail');
             stopAhnGame(); // 결과 화면 뒤에서 게임이 계속 돌지 않게
-            if (ahnCurrent >= 3) {
-                ok.style.display = 'flex';
-            } else {
-                fail.style.display = 'flex';
-            }
+            oldGameEnd('ahn_rhythm_game', ahnCurrent >= 3);
         }
 
         function updateAhnNotes() {
@@ -4789,12 +4611,13 @@
                 if (n.hit) return false;
                 if (n.y - ahnHitY > 70) {
                     // 미스
+                    n.el.remove();
                     if (arcadeMode) {
                         finishAhnGame(); // 아케이드 모드 종료
                     } else {
-                        finishAhnGame();
+                        loseAhnLife('놓쳤어요! ❤ 하나를 잃었어요.');
+                        if (ahnActive) ahnTimeouts.push(setTimeout(spawnAhnNote, 700));
                     }
-                    n.el.remove();
                     return false;
                 }
                 if (n.y > maxY) {
@@ -4832,13 +4655,10 @@
 
             const overlay = document.getElementById('minigame-overlay');
             const scoreEl = document.getElementById('mg-score');
-            const resultEl = document.getElementById('mg-result');
             const gameArea = document.getElementById('mg-game-area');
-            const proceedBtn = document.getElementById('mg-proceed-btn');
             const titleText = document.getElementById('mg-title-text');
 
             overlay.style.display = 'block';
-            resultEl.classList.add('hidden');
             scoreEl.textContent = '0';
             gameArea.innerHTML = ''; // 기존 아이템 제거
             
@@ -4847,23 +4667,17 @@
                 mgArcadeTimeLeft = 30;
                 titleText.innerHTML = `30초 모드: <span id="mg-score">0</span> <span class="text-red-400 text-sm ml-2">(남은 기회: <span id="mg-lives">3</span>)</span> <span class="text-amber-300 text-sm ml-3">⏱ <span id="mg-timer">30.0s</span></span>`;
             } else {
-                titleText.innerHTML = `인내심: <span id="mg-score">0</span> / 100`;
+                mgLives = BEAR_LIVES;
+                mgArcadeTimeLeft = BEAR_TIME;
+                titleText.innerHTML = `인내심: <span id="mg-score">0</span> / 100<div class="text-xl text-white mt-1"><span id="mg-lives">${'❤️'.repeat(BEAR_LIVES)}</span> <span class="ml-2">⏱ <span id="mg-timer">${BEAR_TIME}초</span></span></div>`;
+                const timerEl = document.getElementById('mg-timer');
+                clearInterval(mgArcadeTimer);
+                mgArcadeTimer = setInterval(() => {
+                    mgArcadeTimeLeft = Math.max(0, mgArcadeTimeLeft - 0.1);
+                    timerEl.textContent = `${Math.ceil(mgArcadeTimeLeft - 0.05)}초`;
+                    if (mgArcadeTimeLeft <= 0.05) endMinigame(false);
+                }, 100);
             }
-
-            // 기존 이벤트 리스너 제거 (중복 방지)
-            const newProceedBtn = proceedBtn.cloneNode(true);
-            proceedBtn.parentNode.replaceChild(newProceedBtn, proceedBtn);
-            
-            newProceedBtn.addEventListener('click', () => {
-                document.getElementById('minigame-overlay').style.display = 'none';
-                lockBodyScroll(false);
-                if (arcadeMode) {
-                    // 아케이드에서는 메뉴로 복귀
-                    showMinigameMenu();
-                } else {
-                    renderScene(mgNextScene);
-                }
-            });
 
             // 게임 루프 시작 (0.4초마다 생성)
             mgInterval = setInterval(spawnItem, 400);
@@ -4891,30 +4705,18 @@
             lockBodyScroll(true);
 
             const overlay = document.getElementById('river-game-overlay');
-            const resultEl = document.getElementById('rg-result');
             const gameArea = document.getElementById('rg-game-area');
             const jumongChar = document.getElementById('jumong-char');
-            const proceedBtn = document.getElementById('rg-proceed-btn');
+            rgRun++;
+            clearInterval(rgInterval);
 
             overlay.style.display = 'block';
-            resultEl.classList.add('hidden');
-            document.getElementById('rg-failure').classList.add('hidden');
             
             updateJumongPos();
             
             // 기존 아이템 제거 (주몽 제외)
             const oldItems = gameArea.querySelectorAll('.river-item');
             oldItems.forEach(el => el.remove());
-
-            // 진행 버튼 이벤트 재등록
-            const newProceedBtn = proceedBtn.cloneNode(true);
-            proceedBtn.parentNode.replaceChild(newProceedBtn, proceedBtn);
-
-            newProceedBtn.addEventListener('click', () => {
-                document.getElementById('river-game-overlay').style.display = 'none';
-                lockBodyScroll(false);
-                renderScene(mgNextScene);
-            });
 
             // 초기 아이템 생성: 가운데 2줄만 채우기 (윗줄과 아랫줄은 빈 상태로 유지)
             for (let r = 1; r < RG_ROWS - 1; r++) { // 행 1과 2만 채움 (윗줄 0, 아랫줄 3 제외)
@@ -5021,6 +4823,7 @@
 
         // 게임 오버 체크 함수
         function checkGameOver() {
+            if (!rgActive) return;
             // 이동 가능한 방향이 있는지 체크
             const directions = [
                 { r: jumongRow - 1, c: jumongCol }, // 위
@@ -5101,9 +4904,11 @@
             riverGrid.push(itemObj);
 
             // 초기 생성된 아이템들도 랜덤 시간 후 사라지게 함 (좀 더 느리게)
-            const randomDuration = 4000 + Math.random() * 4000; // 4-8초 랜덤
+            // 아케이드 4~8초, 이야기 모드 6~10초
+            const randomDuration = (arcadeMode ? 4000 : 6000) + Math.random() * 4000;
+            const run = rgRun;
             setTimeout(() => {
-                if (!rgActive) return;
+                if (!rgActive || run !== rgRun) return;
 
                 if (jumongRow === r && jumongCol === c) {
                     resetJumong();
@@ -5120,7 +4925,8 @@
 
         // 랜덤하게 아이템 하나 제거
         function removeRandomItem() {
-            if (!rgActive || riverGrid.length === 0) return;
+            if (!rgActive) return;
+            if (riverGrid.length === 0) { endRiverGame(false); return; }
 
             // 현재 주몽이 밟고 있는 아이템은 제거하지 않음 (안전장치)
             const safeItems = riverGrid.filter(item => !(item.r === jumongRow && item.c === jumongCol));
@@ -5161,6 +4967,7 @@
         }
 
         function endRiverGame(success) {
+            if (!rgActive) return;
             stopRiverGame();
 
             if (arcadeMode) {
@@ -5173,52 +4980,8 @@
                 return;
             }
 
-            if (success) {
-                const resultEl = document.getElementById('rg-result');
-                resultEl.classList.remove('hidden');
-            } else {
-                // 실패 케이스
-                const failureEl = document.getElementById('rg-failure');
-                failureEl.classList.remove('hidden');
-            }
+            oldGameEnd('river_game', success);
         }
-
-        // 웅녀 게임 진행 버튼
-        document.getElementById('mg-proceed-btn').addEventListener('click', () => {
-            document.getElementById('minigame-overlay').style.display = 'none';
-            lockBodyScroll(false);
-            renderScene(mgNextScene);
-        });
-
-        // 주몽 게임 진행 버튼
-        document.getElementById('rg-proceed-btn').addEventListener('click', () => {
-            document.getElementById('river-game-overlay').style.display = 'none';
-            lockBodyScroll(false);
-            renderScene(mgNextScene);
-        });
-
-        // 주몽 게임 다시 시작 버튼
-        document.getElementById('rg-restart-btn').addEventListener('click', () => {
-            document.getElementById('river-game-overlay').style.display = 'none';
-            lockBodyScroll(false);
-            // 게임 시작 화면으로 돌아감
-            renderScene('start');
-        });
-
-        // 방어전 게임 진행 버튼
-        bindDefenseProceedBtn();
-
-        // 흥선대원군 게임 진행 / 재시작 버튼
-        document.getElementById('heung-proceed-btn').addEventListener('click', () => {
-            document.getElementById('heung-game-overlay').style.display = 'none';
-            lockBodyScroll(false);
-            renderScene(mgNextScene);
-        });
-        document.getElementById('heung-restart-btn').addEventListener('click', () => {
-            document.getElementById('heung-game-overlay').style.display = 'none';
-            lockBodyScroll(false);
-            renderScene('start');
-        });
 
         function spawnItem() {
             if (!mgActive) return;
@@ -5283,9 +5046,14 @@
                     }
                 }
             } else {
-                if (mgScore >= 100) {
-                    endMinigame(true);
+                if (change < 0) {
+                    mgLives--;
+                    const livesEl = document.getElementById('mg-lives');
+                    if (livesEl) livesEl.textContent = '❤️'.repeat(Math.max(0, mgLives)) + '🤍'.repeat(BEAR_LIVES - Math.max(0, mgLives));
+                    window.gameSfx && window.gameSfx('crisis');
                 }
+                if (mgScore >= 100) endMinigame(true);
+                else if (mgLives <= 0) endMinigame(false);
             }
         }
 
@@ -5302,6 +5070,7 @@
         }
 
         function endMinigame(success) {
+            if (!mgActive) return;
             mgActive = false;
             clearInterval(mgInterval);
             clearInterval(mgArcadeTimer);
@@ -5311,18 +5080,9 @@
                 return;
             }
 
-            if (success) {
-                const resultEl = document.getElementById('mg-result');
-                resultEl.classList.remove('hidden');
-            }
+            document.getElementById('mg-game-area').innerHTML = '';
+            oldGameEnd('bear_game', success);
         }
-
-        // 진행하기 버튼 이벤트
-        document.getElementById('mg-proceed-btn').addEventListener('click', () => {
-            document.getElementById('minigame-overlay').style.display = 'none';
-            lockBodyScroll(false);
-            renderScene(mgNextScene);
-        });
 
         // 게임 시작 시 초기화
         window.addEventListener('DOMContentLoaded', () => {
@@ -5652,14 +5412,15 @@
             overlay.classList.remove('hidden');
         }
     </script>
-    <script src="extras.js?v=0.061"></script>
-    <script src="hangul.js?v=0.061"></script>
-    <script src="imjin.js?v=0.061"></script>
-    <script src="seohee.js?v=0.061"></script>
-    <script src="salsu.js?v=0.061"></script>
-    <script src="hwaseong.js?v=0.061"></script>
-    <script src="daedong.js?v=0.061"></script>
-    <script src="march.js?v=0.061"></script>
-    <script src="dictionary.js?v=0.061"></script>
+    <script src="extras.js?v=0.062"></script>
+    <script src="oldgames.js?v=0.062"></script>
+    <script src="hangul.js?v=0.062"></script>
+    <script src="imjin.js?v=0.062"></script>
+    <script src="seohee.js?v=0.062"></script>
+    <script src="salsu.js?v=0.062"></script>
+    <script src="hwaseong.js?v=0.062"></script>
+    <script src="daedong.js?v=0.062"></script>
+    <script src="march.js?v=0.062"></script>
+    <script src="dictionary.js?v=0.062"></script>
 </body>
 </html>
