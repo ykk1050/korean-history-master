@@ -1,0 +1,33 @@
+#march-overlay { display: none; position: fixed; inset: 0; z-index: 400; background: #1c1917; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; word-break: keep-all; }
+#march-overlay.on { display: flex; align-items: center; justify-content: center; }
+.sm-box { width: min(1180px, 100%); height: 100%; display: flex; flex-direction: column; background: #f8f1dc; border: 4px solid #d6a756; border-radius: 18px; overflow: hidden; color: #292524; }
+.sm-top { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: #1c1917; color: #fde68a; font-size: 20px; }
+.sm-top strong { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-step, .sm-time, .sm-lives { font-size: 16px; white-space: nowrap; }
+.sm-time { min-width: 4.5em; text-align: right; }
+.sm-play { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sm-field { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #e9dcb8; }
+.sm-field canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.sm-bottom { display: flex; align-items: center; gap: 12px; padding: 6px 14px; min-height: 84px; }
+.sm-face { flex: none; height: 72px; width: 72px; object-fit: contain; image-rendering: pixelated; }
+.sm-msg { flex: 1; font-size: clamp(15px, 2.6vh, 20px); font-weight: 700; color: #78350f; line-height: 1.45; }
+.sm-msg small { font-size: 0.85em; color: #a16207; }
+.sm-panel { display: none; flex: 1; min-height: 0; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; overflow-y: auto; }
+.sm-panel-pic { font-size: 76px; line-height: 1; }
+.sm-panel-pic img { height: clamp(96px, 22vh, 170px); image-rendering: pixelated; }
+.sm-panel h2 { font-size: clamp(24px, 4.5vh, 34px); font-weight: 800; color: #78350f; }
+.sm-panel p { font-size: clamp(15px, 2.6vh, 20px); line-height: 1.75; max-width: 920px; }
+.sm-panel button { min-height: 56px; padding: 0 40px; border-radius: 999px; background: #78350f; color: #fff; font-size: 22px; font-weight: 800; }
+#march-overlay.show-panel .sm-play, #march-overlay.show-panel .sm-step, #march-overlay.show-panel .sm-time, #march-overlay.show-panel .sm-lives { display: none; }
+#march-overlay.show-panel .sm-panel { display: flex; }
+@media (orientation: portrait) {
+    .sm-bottom { flex-wrap: wrap; justify-content: center; }
+    .sm-msg { flex: 1 1 60%; }
+}
+@media (max-width: 560px) {
+    .sm-top strong { font-size: 16px; }
+    .sm-face { height: 52px; width: 52px; }
+}
+.sm-stop { flex: none; min-width: 112px; min-height: 60px; border-radius: 16px; border: 3px solid #713f12; background: #fef3c7; color: #713f12; font-size: 22px; font-weight: 900; box-shadow: 0 5px 0 #713f12; touch-action: manipulation; }
+.sm-stop:active { transform: translateY(3px); box-shadow: 0 2px 0 #713f12; }
+.sm-panel h2 small { font-size: 0.6em; color: #a16207; }

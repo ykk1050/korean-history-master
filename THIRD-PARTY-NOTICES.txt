@@ -129,6 +129,7 @@ PixelLab(AI)으로 생성 - https://www.pixellab.ai/termsofservice
 살수대첩 미니게임 그림 (ss_eulji.webp, ss_cav.webp, ss_sui.webp, ss_field.webp, ss_river.webp): PixelLab(AI)으로 생성
 수원 화성 미니게임 그림 (hs_jeong.webp, hs_frame.webp, hs_winch.webp, hs_pulley.webp, hs_stone.webp, hs_site.webp): PixelLab(AI)으로 생성
 대동여지도 미니게임 인물 그림 (dd_kim.webp, dd_peddler.webp): PixelLab(AI)으로 생성
+3·1 운동 미니게임 그림 (sm_stu_s.webp, sm_stu_e.webp, sm_face.webp, sm_pol_s.webp, sm_pol_n.webp, sm_pol_e.webp, sm_man.webp, sm_roof.webp, sm_road.webp, sm_press.webp, sm_house.webp, sm_park.webp): PixelLab(AI)으로 생성
 대동여지도 지도 그림 (dd_map.webp): 김정호 「대동여지도」(1861), 서울대학교 규장각한국학연구원 소장본. Wikimedia Commons "Daedongyeojido-small.png" (https://commons.wikimedia.org/wiki/File:Daedongyeojido-small.png), Public Domain (PD-old-100, PD-Art, CC Public Domain Mark 1.0). 출처: 서울대학교 규장각한국학연구원
 대동여지도 길 재기 조각 (dd_road_ich.webp, dd_road_ans.webp, dd_road_eum.webp, dd_road_iyj.webp, dd_road_yan.webp): 김정호 「대동여지도」(1861), 서울대학교 규장각한국학연구원 소장본(奎10333). Wikimedia Commons "Daedongyeojido (Gyujanggak) 14-05.jpg" (https://commons.wikimedia.org/wiki/File:Daedongyeojido_(Gyujanggak)_14-05.jpg)에서 일부를 잘라 냄, Public Domain (PD-old-70-expired, CC Public Domain Mark 1.0). 출처: 서울대학교 규장각한국학연구원
 
