@@ -1,0 +1,40 @@
+#daedong-overlay { display: none; position: fixed; inset: 0; z-index: 400; background: #1c1917; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; word-break: keep-all; }
+#daedong-overlay.on { display: flex; align-items: center; justify-content: center; }
+.dd-box { width: min(1180px, 100%); height: 100%; display: flex; flex-direction: column; background: #f8f1dc; border: 4px solid #d6a756; border-radius: 18px; overflow: hidden; color: #292524; }
+.dd-top { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: #1c1917; color: #fde68a; font-size: 20px; }
+.dd-top strong { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dd-step, .dd-time, .dd-lives { font-size: 16px; white-space: nowrap; }
+.dd-time { min-width: 4.5em; text-align: right; }
+.dd-play { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.dd-field { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #e9dcb8; }
+.dd-field canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.dd-bottom { display: flex; align-items: center; gap: 12px; padding: 6px 14px; min-height: 84px; }
+.dd-face { flex: none; height: 72px; width: 72px; object-fit: contain; image-rendering: pixelated; }
+.dd-msg { flex: 1; font-size: clamp(15px, 2.6vh, 20px); font-weight: 700; color: #78350f; line-height: 1.45; }
+.dd-msg small { font-size: 0.85em; color: #a16207; }
+.dd-choices { flex: none; display: none; gap: 10px; }
+#daedong-overlay.measuring .dd-choices { display: flex; }
+.dd-choice { min-width: 104px; min-height: 64px; border-radius: 16px; border: 3px solid #713f12; background: #fef3c7; color: #713f12; font-size: 24px; font-weight: 900; box-shadow: 0 5px 0 #713f12; touch-action: manipulation; }
+.dd-choice:active { transform: translateY(3px); box-shadow: 0 2px 0 #713f12; }
+.dd-choice:disabled { opacity: 0.5; }
+.dd-choice.right { opacity: 1; background: #15803d; border-color: #14532d; color: #fff; box-shadow: 0 5px 0 #14532d; }
+.dd-choice.wrong { opacity: 1; background: #b91c1c; border-color: #7f1d1d; color: #fff; box-shadow: 0 5px 0 #7f1d1d; animation: dd-bad 0.4s; }
+@keyframes dd-bad { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.dd-panel { display: none; flex: 1; min-height: 0; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; overflow-y: auto; }
+.dd-panel-pic { font-size: 76px; line-height: 1; }
+.dd-panel-pic img { height: clamp(96px, 22vh, 170px); image-rendering: pixelated; }
+.dd-panel h2 { font-size: clamp(24px, 4.5vh, 34px); font-weight: 800; color: #78350f; }
+.dd-panel p { font-size: clamp(15px, 2.6vh, 20px); line-height: 1.75; max-width: 920px; }
+.dd-panel button { min-height: 56px; padding: 0 40px; border-radius: 999px; background: #78350f; color: #fff; font-size: 22px; font-weight: 800; }
+#daedong-overlay.show-panel .dd-play, #daedong-overlay.show-panel .dd-step, #daedong-overlay.show-panel .dd-time, #daedong-overlay.show-panel .dd-lives { display: none; }
+#daedong-overlay.show-panel .dd-panel { display: flex; }
+@media (orientation: portrait) {
+    .dd-bottom { flex-wrap: wrap; justify-content: center; }
+    .dd-msg { flex: 1 1 60%; }
+    .dd-choices { flex-basis: 100%; justify-content: center; }
+    .dd-choice { flex: 1; }
+}
+@media (max-width: 560px) {
+    .dd-top strong { font-size: 16px; }
+    .dd-face { height: 52px; width: 52px; }
+}
