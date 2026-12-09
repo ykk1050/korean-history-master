@@ -50,3 +50,8 @@
 }
 
 .tl-card .tl-star { display: block; font-style: normal; color: #d97706; font-size: 16px; letter-spacing: 2px; }
+
+/* 첫 화면 그림 */
+#scene-icon.welcome-art { overflow: hidden; }
+#scene-icon.welcome-art .ws { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s ease-in-out; transform: none; clip-path: none; border-radius: 0; }
+#scene-icon.welcome-art .ws.on { opacity: 1; }

@@ -246,6 +246,7 @@
     function showArt(emoji, name) {
         const box = document.getElementById('scene-icon');
         box.innerHTML = '';
+        box.classList.remove('welcome-art');
         const img = new Image();
         img.alt = `${name} 그림`;
         img.onerror = () => { box.classList.remove('has-art'); box.textContent = emoji; };
@@ -255,6 +256,33 @@
         badge.textContent = emoji;
         box.classList.add('has-art');
         box.append(img, badge);
+    }
+    // 첫 화면(환영합니다)의 그림: 시대 그림 8장이 천천히 바뀌며 보인다. 장면이 열리면 사라진다.
+    function welcomeArt() {
+        const box = document.getElementById('scene-icon');
+        if (!box || box.classList.contains('has-art')) return;
+        const keys = Object.keys(ERA_NAMES);
+        box.textContent = '';
+        box.classList.add('has-art', 'welcome-art');
+        const imgs = keys.map((k, i) => {
+            const im = new Image();
+            im.className = 'ws' + (i === 0 ? ' on' : '');
+            im.alt = i === 0 ? '역사의 선택 대표 그림' : '';
+            im.src = art(k);
+            box.append(im);
+            return im;
+        });
+        let i = 0;
+        const tick = () => {
+            if (!box.classList.contains('welcome-art') || !box.contains(imgs[0])) return;   // 장면이 열렸으면 멈춤
+            if (!document.hidden && fxOn && !calm.matches) {
+                imgs[i].classList.remove('on');
+                i = (i + 1) % imgs.length;
+                imgs[i].classList.add('on');
+            }
+            setTimeout(tick, 3400);
+        };
+        setTimeout(tick, 3400);
     }
     function danger(on) {
         const veil = document.getElementById('danger-veil');
@@ -348,7 +376,7 @@
     const row = tools.parentElement.querySelector('.flex.gap-3');
     row.classList.add('tool-row');
     row.prepend(...tools.parentElement.querySelectorAll('#header-tools'));
-    fxLabel(); updateCount(); soundLabel();
+    fxLabel(); updateCount(); soundLabel(); welcomeArt();
 
     // ---------- 장면이 바뀔 때 ----------
     let lastHistory = null, shown = false;
