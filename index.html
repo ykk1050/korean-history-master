@@ -189,7 +189,35 @@
         .ahn-darken {
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.75));
+            background: linear-gradient(180deg, rgba(0,0,0,0.8), rgba(0,0,0,0.9));
+            transition: opacity .22s;
+        }
+        /* 쏘는 순간 어둠이 잠깐 걷히며 그림 속 총구 불꽃이 드러나고, 총구에서 불빛이 번쩍이며 탄이 날아간다 */
+        .ahn-darken.flare { opacity: .12; transition: none; }
+        .ahn-muzzle {
+            position: absolute; left: 52.4%; top: 46%; width: 150px; height: 150px; margin: -75px 0 0 -75px;
+            border-radius: 50%; pointer-events: none; z-index: 1; opacity: 0;
+            background: radial-gradient(circle, #fff 0%, #fde68a 30%, rgba(249,115,22,.6) 55%, rgba(249,115,22,0) 72%);
+        }
+        .ahn-muzzle.on { animation: ahn-muzzle .16s ease-out; }
+        @keyframes ahn-muzzle { 0% { opacity: 1; transform: scale(.4); } 40% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.4); } }
+        .ahn-shot {
+            position: absolute; left: 54%; top: 46.5%; width: 26%; height: 4px; margin-top: -2px; border-radius: 3px;
+            pointer-events: none; z-index: 1; opacity: 0; transform-origin: left center;
+            background: linear-gradient(90deg, #fff, #fde047 40%, rgba(250,204,21,0));
+        }
+        .ahn-shot.on { animation: ahn-shot .24s ease-out; }
+        @keyframes ahn-shot { 0% { opacity: 1; transform: scaleX(0); } 60% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+        .ahn-stage.recoil { animation: ahn-recoil .14s ease-out; }
+        @keyframes ahn-recoil { 0% { transform: translate(-7px, 2px); } 100% { transform: none; } }
+        .ahn-count {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 7;
+            pointer-events: none; font-size: clamp(90px, 18vw, 180px); font-weight: 900; color: #fde047;
+            text-shadow: 0 4px 16px rgba(0,0,0,.8), 0 0 30px rgba(249,115,22,.6);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ahn-stage.recoil, .ahn-muzzle.on, .ahn-shot.on { animation: none; }
+            .ahn-muzzle.on { opacity: 1; }
         }
         .ahn-hud {
             position: absolute;
@@ -360,7 +388,7 @@
         .heung-hearts {
             display: flex;
             gap: 6px;
-            font-size: 22px;
+            font-size: 26px;
             color: #f87171;
         }
         .heung-progress {
@@ -697,6 +725,10 @@
             min-width: 140px;
             transition: transform 0.15s ease, background 0.2s ease;
         }
+        /* 지금 눌러야 할 쪽(적은 쪽) 단추를 표시한다. 화면 효과를 꺼도 보인다 */
+        .faction-btn.faction-need { outline: 4px solid #fde047; outline-offset: 2px; box-shadow: 0 0 16px #fde047; animation: faction-need .7s ease-in-out infinite alternate; }
+        @keyframes faction-need { from { transform: scale(1); } to { transform: scale(1.05); } }
+        @media (prefers-reduced-motion: reduce) { .faction-btn.faction-need { animation: none; } }
         .faction-btn:active {
             transform: scale(0.97);
             background: rgba(255,255,255,0.12);
@@ -708,18 +740,18 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="extras.css?v=0.063">
-    <link rel="stylesheet" href="oldgames.css?v=0.063">
-    <link rel="stylesheet" href="hangul.css?v=0.063">
-    <link rel="stylesheet" href="imjin.css?v=0.063">
-    <link rel="stylesheet" href="seohee.css?v=0.063">
-    <link rel="stylesheet" href="salsu.css?v=0.063">
-    <link rel="stylesheet" href="hwaseong.css?v=0.063">
-    <link rel="stylesheet" href="daedong.css?v=0.063">
-    <link rel="stylesheet" href="march.css?v=0.063">
-    <link rel="stylesheet" href="dictionary.css?v=0.063">
-    <link rel="stylesheet" href="design.css?v=0.063">
-    <link rel="stylesheet" href="fx.css?v=0.063">
+    <link rel="stylesheet" href="extras.css?v=0.064">
+    <link rel="stylesheet" href="oldgames.css?v=0.064">
+    <link rel="stylesheet" href="hangul.css?v=0.064">
+    <link rel="stylesheet" href="imjin.css?v=0.064">
+    <link rel="stylesheet" href="seohee.css?v=0.064">
+    <link rel="stylesheet" href="salsu.css?v=0.064">
+    <link rel="stylesheet" href="hwaseong.css?v=0.064">
+    <link rel="stylesheet" href="daedong.css?v=0.064">
+    <link rel="stylesheet" href="march.css?v=0.064">
+    <link rel="stylesheet" href="dictionary.css?v=0.064">
+    <link rel="stylesheet" href="design.css?v=0.064">
+    <link rel="stylesheet" href="fx.css?v=0.064">
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen p-2 md:p-4 gap-4">
     <!-- 웅녀 미니게임 오버레이 -->
@@ -768,7 +800,8 @@
         <div class="bg-layer"></div>
         <div class="faction-wrapper">
             <div class="faction-topbar">
-                <div class="text-xl md:text-2xl font-extrabold drop-shadow">탕평책: 적은 쪽의 신하를 등용해 두 당파의 차이를 3명 이하로 지키세요. 차이가 4초 넘게 계속 벌어지면 ❤ 하나를 잃어요.</div>
+                <div class="text-xl md:text-2xl font-extrabold drop-shadow">탕평책: 두 당파의 차이를 3명 이하로 지키세요!</div>
+                <div id="faction-hint" class="text-lg md:text-xl font-bold text-yellow-200 drop-shadow" aria-live="polite"></div>
                 <div class="faction-gauge">
                     <div id="faction-balance-bar" class="faction-gauge-bar" style="width: 50%;"></div>
                 </div>
@@ -812,7 +845,7 @@
                 <div class="heung-progress">
                     <div id="heung-progress-bar" class="heung-progress-bar"></div>
                 </div>
-                <div class="text-sm text-amber-200 drop-shadow">이양선을 피해 흥선 대원군을 움직여서 숨겨진 그림을 80% 이상 드러내세요</div>
+                <div class="text-base text-amber-200 drop-shadow leading-snug break-keep">이양선을 피해 흥선 대원군을 움직여서 숨겨진 그림을 80% 이상 드러내세요</div>
             </div>
 
             <div id="heung-game-area">
@@ -834,7 +867,10 @@
     <div id="ahn-game-overlay">
         <div class="ahn-wrapper">
             <div class="ahn-stage">
-                <div class="ahn-darken"></div>
+                <div class="ahn-darken" id="ahn-darken"></div>
+                <div class="ahn-muzzle" id="ahn-muzzle"></div>
+                <div class="ahn-shot" id="ahn-shot"></div>
+                <div class="ahn-count" id="ahn-count"></div>
                 <div class="ahn-hud">
                     <h2>탕! 탕! 탕! 리듬에 맞춰 사격</h2>
                     <div class="text-sm text-amber-200">불빛이 선 위를 지날 때 발사 버튼을 눌러 주세요 (3번 명중하면 성공)</div>
@@ -1043,6 +1079,7 @@
             </div>
 
 
+            <div id="defense-timer" class="hidden absolute top-20 left-1/2 -translate-x-1/2 w-72 text-center text-white font-bold pointer-events-none z-20" style="text-shadow:0 1px 3px #000"><div id="defense-timer-text" class="text-lg mb-1"></div><div class="h-3 rounded-full bg-black/60 border border-white/60 overflow-hidden"><div id="defense-timer-bar" class="h-full bg-amber-400" style="width:0%"></div></div></div>
             <div id="defense-alert" class="hidden absolute top-20 left-1/2 -translate-x-1/2 bg-red-700 text-white text-xl font-bold px-5 py-2 rounded-full animate-pulse pointer-events-none z-20">몽골의 총공격!</div>
 
             <!-- 시작 설명 -->
@@ -1064,7 +1101,7 @@
         역사의 선택: 광복을 향해서 · <span id="app-credit"></span> · <a href="credits.html" target="_blank" rel="noopener" class="underline inline-block py-3 px-2">출처와 라이선스</a>
 
     <script>
-        const VERSION = '0.063';
+        const VERSION = '0.064';
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('app-credit').textContent = `Created by gamtudyssam using AI · ${VERSION}`;
         });
@@ -3252,6 +3289,7 @@
         // --- 주몽 강 건너기 미니게임 변수 ---
         let rgInterval;
         let rgActive = false;
+        let rgFalls = 0; // 물에 빠진 횟수 (별 점수)
         let rgRun = 0; // 몇 번째 판인지 (지난 판의 타이머를 무시한다)
         // 격자 시스템 (4행 12열)
         const RG_ROWS = 4;
@@ -3341,6 +3379,10 @@
         // 시간(초)에 따라 몽골군이 점점 많고 튼튼해진다. 45초부터는 총공격으로 반드시 끝난다.
         const DEFENSE_FINAL_ATTACK = 34;   // 총공격 알림
         const DEFENSE_COLLAPSE = 45;       // 이때부터 성이 저절로 무너져 간다
+        // 이야기 모드는 짧게: 22초에 총공격이 오고, 30초까지 성이 버티면 성공 (아케이드는 위 값 그대로)
+        const DEFENSE_STORY_FINAL = 22;
+        const DEFENSE_STORY_END = 30;
+        const defenseFinalAt = () => arcadeMode ? DEFENSE_FINAL_ATTACK : DEFENSE_STORY_FINAL;
 
         function startDefenseGame() {
             clearInterval(defenseInterval);
@@ -3354,6 +3396,7 @@
             gameWindow.style.display = 'flex';
             // 지난 판의 흔적을 지운다
             document.getElementById('defense-alert').classList.add('hidden');
+            document.getElementById('defense-timer').classList.add('hidden');
             gameArea.querySelectorAll('.defense-mongol, .defense-arrow').forEach(el => el.remove());
 
             defenseCastleHP = 100;
@@ -3377,6 +3420,12 @@
         }
 
         function defenseLevel(t) {
+            if (!arcadeMode) {
+                if (t < 7) return { every: 1.3, hp: 2, travel: 6.5 };
+                if (t < 15) return { every: 0.9, hp: 2, travel: 5.5 };
+                if (t < DEFENSE_STORY_FINAL) return { every: 0.85, hp: 3, travel: 5 };
+                return { every: 0.8, hp: 3, travel: 4.5 };
+            }
             if (t < 12) return { every: 1.5, hp: 2, travel: 7 };
             if (t < 24) return { every: 1.0, hp: 2, travel: 6 };
             if (t < DEFENSE_FINAL_ATTACK) return { every: 0.7, hp: 3, travel: 5 };
@@ -3402,13 +3451,25 @@
             el.innerHTML = '<img src="mongol.webp" alt="몽골군" class="w-full h-full object-contain pointer-events-none">' +
                 '<div class="absolute top-0 right-0 bg-red-600 text-white text-xs px-1 rounded pointer-events-none"></div>';
 
+            // 6초부터 빠르고 약한 군사, 느리고 튼튼한 군사가 섞여 나온다 (누구부터 막을지 고민하게)
+            let kind = '';
+            if (defenseTime >= 6) { const r = Math.random(); kind = r < 0.25 ? 'fast' : (r < 0.45 ? 'tank' : ''); }
             const mongol = {
                 element: el,
                 x: areaWidth,
-                hp: level.hp,
-                speed: (areaWidth - castleRight) / level.travel * (0.9 + Math.random() * 0.2),
+                hp: kind === 'fast' ? 1 : (kind === 'tank' ? level.hp + 2 : level.hp),
+                speed: (areaWidth - castleRight) / level.travel * (0.9 + Math.random() * 0.2) * (kind === 'fast' ? 1.7 : (kind === 'tank' ? 0.6 : 1)),
                 wait: 0
             };
+            if (kind) {
+                const big = kind === 'tank';
+                el.style.width = el.style.height = big ? 'clamp(120px,15vw,180px)' : 'clamp(84px,10vw,120px)';
+                el.firstChild.style.filter = '';
+                const tag = document.createElement('div');
+                tag.className = 'absolute top-0 left-0 text-white text-xs font-bold px-1 rounded pointer-events-none ' + (big ? 'bg-stone-700' : 'bg-sky-600');
+                tag.textContent = big ? '튼튼' : '빠름';
+                el.insertBefore(tag, el.lastChild);
+            }
             el.lastChild.textContent = mongol.hp;
             el.style.left = mongol.x + 'px';
             el.addEventListener('pointerdown', e => {
@@ -3447,8 +3508,22 @@
                 }
             });
 
-            if (defenseTime >= DEFENSE_FINAL_ATTACK) document.getElementById('defense-alert').classList.remove('hidden');
-            if (defenseTime >= DEFENSE_COLLAPSE) damageCastle(8 * DEFENSE_TICK);
+            if (arcadeMode) {
+                if (defenseTime >= DEFENSE_FINAL_ATTACK) document.getElementById('defense-alert').classList.remove('hidden');
+                if (defenseTime >= DEFENSE_COLLAPSE) damageCastle(8 * DEFENSE_TICK);
+                return;
+            }
+            // 이야기 모드: 남은 시간 표시, 30초를 버티면 성공
+            const tm = document.getElementById('defense-timer');
+            tm.classList.remove('hidden');
+            const fin = defenseTime >= DEFENSE_STORY_FINAL;
+            document.getElementById('defense-timer-text').textContent = fin
+                ? `몽골의 총공격! ${Math.max(1, Math.ceil(DEFENSE_STORY_END - defenseTime))}초만 버텨요`
+                : `총공격까지 ${Math.max(1, Math.ceil(DEFENSE_STORY_FINAL - defenseTime))}초`;
+            const bar = document.getElementById('defense-timer-bar');
+            bar.style.width = Math.min(100, defenseTime / DEFENSE_STORY_END * 100) + '%';
+            bar.style.background = fin ? '#ef4444' : '';
+            if (defenseTime >= DEFENSE_STORY_END) endDefenseGame();
         }
 
         function shootArrow(mongol) {
@@ -3520,7 +3595,7 @@
             }
 
             // 총공격이 오기까지 버티면 성공, 그 전에 성이 무너지면 BAD END
-            oldGameEnd('defense_game', defenseTime >= DEFENSE_FINAL_ATTACK, `물리친 몽골군 <b>${defenseScore}</b>명`);
+            oldGameEnd('defense_game', defenseCastleHP > 0, `물리친 몽골군 <b>${defenseScore}</b>명`, defenseCastleHP >= 70 ? 3 : (defenseCastleHP >= 35 ? 2 : 1));
         }
 
         function startMinigame(gameType, nextScene) {
@@ -3716,6 +3791,16 @@
 
             const bar = document.getElementById('faction-balance-bar');
             if (bar) bar.style.width = `${Math.round(balanceRatio * 100)}%`;
+
+            // 많은 쪽과 눌러야 할 쪽을 글자와 단추 표시로 알려 준다
+            const hint = document.getElementById('faction-hint');
+            const nb = document.getElementById('noron-btn'), sb = document.getElementById('soron-btn');
+            if (hint && nb && sb) {
+                const needNoron = noronCount < soronCount && diff >= 2, needSoron = soronCount < noronCount && diff >= 2;
+                nb.classList.toggle('faction-need', needNoron);
+                sb.classList.toggle('faction-need', needSoron);
+                hint.textContent = needNoron ? `소론이 ${diff}명 더 많아요 → 노론 등용! ◀` : (needSoron ? `노론이 ${diff}명 더 많아요 → 소론 등용! ▶` : '균형이 좋아요 ✔');
+            }
         }
 
         function checkFactionBalance() {
@@ -3733,6 +3818,7 @@
                 // 이야기 모드: 균형이 깨져 있으면 모은 시간이 줄어든다
                 if (!arcadeMode) {
                     factionBalanceTime = Math.max(0, factionBalanceTime - 2);
+                    if (factionBreak === 0) FX('sound', 'creak');   // 차이가 벌어지기 시작하면 소리로 알린다
                     if (++factionBreak >= FACTION_BREAK) {
                         factionBreak = 0;
                         factionLives--;
@@ -3771,7 +3857,7 @@
                 return;
             }
 
-            oldGameEnd('faction_balance_game', success);
+            oldGameEnd('faction_balance_game', success, '', Math.max(1, factionLives));
         }
 
         // --- 흥선대원군 척화비 미니게임 (Qix 스타일) ---
@@ -4410,6 +4496,13 @@
             window.removeEventListener('keydown', handleHeungKey);
             window.removeEventListener('resize', resizeHeungArea);
 
+            // 성공하면 남은 가림막을 걷어 비석 전체를 보여 준다
+            if (success && !arcadeMode) {
+                const mk = document.getElementById('heung-mask');
+                mk.getContext('2d').clearRect(0, 0, mk.width, mk.height);
+                document.getElementById('heung-progress-bar').style.width = '100%';
+            }
+
             if (arcadeMode) {
                 if (success) {
                     const time = Date.now() - arcadeStartTime;
@@ -4420,7 +4513,7 @@
                 return;
             }
 
-            oldGameEnd('heung_game', success);
+            oldGameEnd('heung_game', success, '', Math.max(1, hgLives));
         }
 
         let ahnArcadeInterval;
@@ -4462,7 +4555,7 @@
             } else {
                 updateAhnHearts();
                 ahnBeats = generateBeats();
-                scheduleAhnBeats();
+                startAhnCountdown();
             }
             
             ahnLoop = setInterval(updateAhnNotes, 16);
@@ -4494,8 +4587,40 @@
             ahnArcadeInterval = setInterval(spawnAhnArcadeNote, nextInterval);
         }
 
+        // 시작 전 3-2-1: 박자 소리와 함께 세고, 끝나면 첫 불빛이 온다 (그동안은 쏠 수 없다)
+        let ahnCounting = false;
+        function startAhnCountdown() {
+            const cnt = document.getElementById('ahn-count');
+            ahnCounting = true;
+            ['3', '2', '1'].forEach((n, i) => ahnTimeouts.push(setTimeout(() => {
+                if (!ahnActive) return;
+                cnt.textContent = n;
+                if (window.gameSfx) window.gameSfx('tick');
+            }, 300 + i * 750)));
+            ahnTimeouts.push(setTimeout(() => {
+                if (!ahnActive) return;
+                cnt.textContent = '';
+                ahnCounting = false;
+                scheduleAhnBeats();
+            }, 300 + 3 * 750));
+        }
+
+        // 쏠 때마다: 어둠이 걷히며 총구 불꽃, 날아가는 탄, 반동, 총소리
+        function fireAhnShot() {
+            const dk = document.getElementById('ahn-darken'), mz = document.getElementById('ahn-muzzle'), sh = document.getElementById('ahn-shot'), st = document.querySelector('.ahn-stage');
+            dk.classList.add('flare');
+            setTimeout(() => dk.classList.remove('flare'), 110);
+            [mz, sh, st].forEach((el, i) => {
+                const c = i === 0 ? 'on' : (i === 1 ? 'on' : 'recoil');
+                el.classList.remove(c); void el.offsetWidth; el.classList.add(c);
+            });
+            if (window.gameSfx) window.gameSfx('shot');
+        }
+
         function stopAhnGame() {
             ahnActive = false;
+            ahnCounting = false;
+            { const c = document.getElementById('ahn-count'); if (c) c.textContent = ''; }
             ahnAllowHit = false;
             ahnTimeouts.forEach(t => clearTimeout(t));
             ahnTimeouts = [];
@@ -4553,7 +4678,8 @@
         }
 
         function handleAhnHit() {
-            if (!ahnActive) return;
+            if (!ahnActive || ahnCounting) return;
+            fireAhnShot();
             const hitY = ahnHitY;
             const windowPx = 60; // 판정 범위
 
@@ -4609,7 +4735,7 @@
             }
 
             stopAhnGame(); // 결과 화면 뒤에서 게임이 계속 돌지 않게
-            oldGameEnd('ahn_rhythm_game', ahnCurrent >= 3);
+            oldGameEnd('ahn_rhythm_game', ahnCurrent >= 3, '', Math.max(1, ahnLives));
         }
 
         function updateAhnNotes() {
@@ -4726,6 +4852,7 @@
             const gameArea = document.getElementById('rg-game-area');
             const jumongChar = document.getElementById('jumong-char');
             rgRun++;
+            rgFalls = 0;
             clearInterval(rgInterval);
 
             overlay.style.display = 'block';
@@ -4926,20 +5053,28 @@
             // 아케이드 4~8초, 이야기 모드 6~10초
             const randomDuration = (arcadeMode ? 4000 : 6000) + Math.random() * 4000;
             const run = rgRun;
+            // 사라지기 1초 전에 깜빡여 미리 알려 준다
+            setTimeout(() => { if (rgActive && run === rgRun) warnThenRemove(itemObj); }, randomDuration - RG_WARN_MS);
+        }
+
+        // 물고기·자라가 사라지는 길은 하나뿐이다: 깜빡임 → 1초 뒤 사라짐 (깜빡이는 동안에는 밟을 수 있다)
+        const RG_WARN_MS = 1000;
+        function warnThenRemove(itemObj) {
+            if (itemObj.warned || itemObj.gone) return;
+            itemObj.warned = true;
+            itemObj.el.classList.add('river-warn');
+            const run = rgRun;
             setTimeout(() => {
-                if (!rgActive || run !== rgRun) return;
-
-                if (jumongRow === r && jumongCol === c) {
-                    resetJumong();
-                }
-
+                if (!rgActive || run !== rgRun || itemObj.gone) return;
+                itemObj.gone = true;
+                if (jumongRow === itemObj.r && jumongCol === itemObj.c) resetJumong();
                 riverGrid = riverGrid.filter(i => i !== itemObj);
-
-                if (img.parentNode) {
-                    img.style.opacity = '0';
-                    setTimeout(() => img.remove(), 500);
+                if (itemObj.el.parentNode) {
+                    itemObj.el.style.opacity = '0';
+                    setTimeout(() => itemObj.el.remove(), 500);
                 }
-            }, randomDuration);
+                setTimeout(() => checkGameOver(), 100);
+            }, RG_WARN_MS);
         }
 
         // 랜덤하게 아이템 하나 제거
@@ -4948,7 +5083,7 @@
             if (riverGrid.length === 0) { endRiverGame(false); return; }
 
             // 현재 주몽이 밟고 있는 아이템은 제거하지 않음 (안전장치)
-            const safeItems = riverGrid.filter(item => !(item.r === jumongRow && item.c === jumongCol));
+            const safeItems = riverGrid.filter(item => !item.warned && !(item.r === jumongRow && item.c === jumongCol));
 
             if (safeItems.length === 0) return;
 
@@ -4956,20 +5091,11 @@
             const randomIndex = Math.floor(Math.random() * safeItems.length);
             const itemToRemove = safeItems[randomIndex];
 
-            // 배열에서 제거
-            riverGrid = riverGrid.filter(i => i !== itemToRemove);
-
-            // DOM에서 제거
-            if (itemToRemove.el.parentNode) {
-                itemToRemove.el.style.opacity = '0';
-                setTimeout(() => itemToRemove.el.remove(), 500);
-            }
-
-            // 아이템 제거 후 게임 오버 체크
-            setTimeout(() => checkGameOver(), 100);
+            warnThenRemove(itemToRemove);
         }
 
         function resetJumong() {
+            rgFalls++;
             // 효과: 깜빡임 + 위치 초기화
             const jumongChar = document.getElementById('jumong-char');
             { const [jx, jy] = fxCenter(jumongChar); FX('burst', jx, jy, { n: 10, dist: 50, color: ['#bae6fd', '#ffffff', '#38bdf8'] }); FX('sound', 'impact'); }
@@ -5000,7 +5126,7 @@
                 return;
             }
 
-            oldGameEnd('river_game', success);
+            oldGameEnd('river_game', success, '', rgFalls === 0 ? 3 : (rgFalls <= 2 ? 2 : 1));
         }
 
         function spawnItem() {
@@ -5103,7 +5229,7 @@
             }
 
             document.getElementById('mg-game-area').innerHTML = '';
-            oldGameEnd('bear_game', success);
+            oldGameEnd('bear_game', success, '', mgLives >= 4 ? 3 : (mgLives >= 2 ? 2 : 1));
         }
 
         // 게임 시작 시 초기화
@@ -5434,16 +5560,16 @@
             overlay.classList.remove('hidden');
         }
     </script>
-    <script src="extras.js?v=0.063"></script>
-    <script src="oldgames.js?v=0.063"></script>
-    <script src="fx.js?v=0.063"></script>
-    <script src="hangul.js?v=0.063"></script>
-    <script src="imjin.js?v=0.063"></script>
-    <script src="seohee.js?v=0.063"></script>
-    <script src="salsu.js?v=0.063"></script>
-    <script src="hwaseong.js?v=0.063"></script>
-    <script src="daedong.js?v=0.063"></script>
-    <script src="march.js?v=0.063"></script>
-    <script src="dictionary.js?v=0.063"></script>
+    <script src="extras.js?v=0.064"></script>
+    <script src="oldgames.js?v=0.064"></script>
+    <script src="fx.js?v=0.064"></script>
+    <script src="hangul.js?v=0.064"></script>
+    <script src="imjin.js?v=0.064"></script>
+    <script src="seohee.js?v=0.064"></script>
+    <script src="salsu.js?v=0.064"></script>
+    <script src="hwaseong.js?v=0.064"></script>
+    <script src="daedong.js?v=0.064"></script>
+    <script src="march.js?v=0.064"></script>
+    <script src="dictionary.js?v=0.064"></script>
 </body>
 </html>

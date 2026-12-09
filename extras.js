@@ -49,7 +49,28 @@
             .catch(() => {}));
         startBgm();
     }
+    // 코드로 만든 소리(파일 없음): 총소리와 카운트다운 박자. 소리 끄기를 따른다.
+    function synth(name) {
+        const t = ac.currentTime;
+        if (name === 'tick') {
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = 'square'; o.frequency.value = 660;
+            g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+            o.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + 0.14);
+            return;
+        }
+        const n = Math.floor(ac.sampleRate * 0.28), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+        const src = ac.createBufferSource(), hp = ac.createBiquadFilter(), g = ac.createGain();
+        src.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 700; g.gain.value = 0.45;
+        src.connect(hp); hp.connect(g); g.connect(sfxGain); src.start(t);
+        const o = ac.createOscillator(), og = ac.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.16);
+        og.gain.setValueAtTime(0.5, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        o.connect(og); og.connect(sfxGain); o.start(t); o.stop(t + 0.2);
+    }
     function play(name) {
+        if (soundOn && ac && (name === 'shot' || name === 'tick')) { synth(name); return; }
         if (!soundOn || !ac || !buffers[name]) return;
         const src = ac.createBufferSource(), g = ac.createGain();
         g.gain.value = SFX_VOL[name];
@@ -197,7 +218,7 @@
                 const c = document.createElement('div');
                 c.className = 'tl-card';
                 if (cards.has(id)) {
-                    c.innerHTML = `<div class="tl-pic"><img src="${art(key)}" alt="" loading="lazy"><span>${s.icon || '📜'}</span></div><small>${s.year}</small><b>${s.title}</b>`;
+                    c.innerHTML = `<div class="tl-pic"><img src="${art(key)}" alt="" loading="lazy"><span>${s.icon || '📜'}</span></div><small>${s.year}</small><b>${s.title}</b>${window.gameStarsFor && window.gameStarsFor(id) ? `<i class="tl-star">${window.gameStarsFor(id)}</i>` : ''}`;
                 } else {
                     c.classList.add('locked');
                     c.innerHTML = '<div class="tl-pic">?</div><small>&nbsp;</small><b>아직 지나지 않음</b>';

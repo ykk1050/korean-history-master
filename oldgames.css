@@ -9,3 +9,26 @@
 .og-panel p { font-size: clamp(16px, 2.6vh, 20px); line-height: 1.75; max-width: 880px; }
 .og-panel button { flex: none; min-height: 56px; padding: 0 40px; border-radius: 999px; background: #78350f; color: #fff; font-size: 22px; font-weight: 800; }
 .og-panel button:active { transform: translateY(2px); }
+
+/* 주몽: 곧 사라지는 물고기·자라는 깜빡이고 주황 테두리가 생긴다(화면 효과를 꺼도 보인다) */
+.river-item.river-warn { filter: drop-shadow(0 0 6px #f59e0b) drop-shadow(0 0 2px #fff) brightness(.8); animation: rg-blink .45s steps(2, jump-none) infinite; }
+@keyframes rg-blink { from { opacity: 1; } to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .river-item.river-warn { animation: none; opacity: .55; } }
+
+/* 척화비: 설명 화면의 짧은 시연(선을 그어 땅을 얻으면 숨은 그림이 드러난다) */
+.og-demo { position: relative; flex: none; width: 240px; height: 150px; overflow: hidden; border: 3px solid #d6a756; border-radius: 10px; background: #111; font-size: 28px; line-height: 1; }
+.og-demo .rev { position: absolute; left: 0; top: 0; height: 100%; width: 55%; background: url('Monument.webp') left center / 240px 150px no-repeat; animation: og-rev 4s ease-in-out infinite; }
+.og-demo .dot { position: absolute; top: 118px; left: 4px; width: 16px; height: 16px; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 8px #93c5fd; animation: og-dot 4s ease-in-out infinite; }
+.og-demo span { position: absolute; right: 14px; top: 14px; animation: og-ship 4s ease-in-out infinite; }
+.og-demo em { position: absolute; left: 0; right: 0; bottom: 4px; font-style: normal; font-size: 13px; font-weight: 700; color: #fde68a; text-shadow: 0 1px 3px #000; }
+@keyframes og-rev { 0%, 15% { width: 0; } 65%, 100% { width: 55%; } }
+@keyframes og-dot { 0%, 15% { left: 4px; } 65%, 100% { left: calc(55% - 12px); } }
+@keyframes og-ship { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-60px); } }
+@media (prefers-reduced-motion: reduce) { .og-demo .rev, .og-demo .dot, .og-demo span { animation: none; } .og-demo .dot { left: calc(55% - 12px); } }
+.og-stone { margin-top: 10px; padding: 10px 14px; background: #efe3bd; border: 2px solid #d6a756; border-radius: 12px; font-size: clamp(14px, 2.3vh, 17px); line-height: 1.6; }
+.og-stone b { display: block; color: #78350f; margin-top: 4px; }
+.og-stone .han { display: block; font-size: clamp(20px, 3.4vh, 28px); font-weight: 800; letter-spacing: .12em; margin: 2px 0 4px; }
+.og-stone small { display: block; margin-top: 8px; font-size: 12px; color: #57534e; }
+
+.og-stars { display: block; font-size: 34px; letter-spacing: 6px; color: #d97706; line-height: 1.2; }
+.og-starrule { display: block; font-size: 13px; color: #57534e; margin-bottom: 4px; }

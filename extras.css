@@ -48,3 +48,5 @@
 @media (prefers-reduced-motion: reduce) {
     #danger-veil.on { animation: none; }
 }
+
+.tl-card .tl-star { display: block; font-style: normal; color: #d97706; font-size: 16px; letter-spacing: 2px; }

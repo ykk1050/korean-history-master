@@ -10,25 +10,28 @@
             how: '🖐️ 떨어지는 <b>쑥·마늘</b>을 눌러 <b>100점</b>을 모아요(하나에 4점). <b>고기·벼</b>를 누르면 점수가 깎이고 ❤를 잃어요.<br>⏳ <b>60초</b> 안에 못 모으거나 ❤4개를 모두 잃으면 실패예요!',
             win: '곰이 사람이 되었다!',
             after: '이야기 속에서 웅녀는 환웅과 결혼해 <b>단군왕검</b>을 낳았고, 단군왕검은 <b>고조선</b>을 세웠어요.',
+            star: '❤ 4개 그대로면 ★★★, 2개 이상이면 ★★',
             lose: '참지 못했다', why: '곰은 끝까지 견디지 못하고 동굴을 뛰쳐나왔어요.'
         },
         river_game: {
             box: 'river-game-overlay', fail: 'end_river_fail',
             title: '강을 건너라', pic: img('mong.webp', '주몽'),
             story: '『삼국사기』에는, 부여를 떠나던 주몽이 강(엄리대수)에 막히자 <b>물고기와 자라</b>가 떠올라 다리를 놓아 주었다는 이야기가 실려 있어요.',
-            how: '🖐️ <b>◀▲▼▶ 단추</b>로 물고기와 자라를 밟고 <b>오른쪽 끝</b>까지 가요. 빈 곳을 밟으면 처음으로 돌아가요.<br>⏳ 물고기와 자라는 점점 사라져요. 다 사라지기 전에 못 건너면 실패예요!',
+            how: '🖐️ <b>◀▲▼▶ 단추</b>로 물고기와 자라를 밟고 <b>오른쪽 끝</b>까지 가요. 빈 곳을 밟으면 처음으로 돌아가요.<br>⏳ 물고기와 자라는 <b>깜빡이다가 1초 뒤에 사라져요</b>. 다 사라지기 전에 못 건너면 실패예요!',
             win: '강을 건넜다!',
             after: '이야기에 따르면 강을 건넌 주몽은 <b>졸본</b>에 이르러 <b>고구려</b>를 세웠어요(기원전 37년).',
+            star: '물에 빠진 횟수 0번이면 ★★★, 1~2번이면 ★★',
             lose: '강을 건너지 못했다', why: '물고기와 자라가 모두 사라지고, 뒤쫓는 사람들이 강가에 닿았어요.'
         },
         defense_game: {
             box: 'defense-game-window', fail: 'end_defense_fail',
             title: '삼별초의 항쟁', pic: img('castlekorean.webp', '성'),
             story: '1270년, 고려 조정이 몽골과 화해하고 개경으로 돌아가자 <b>삼별초</b>는 이에 반대해 진도와 제주도로 옮겨 가며 계속 싸웠어요.',
-            how: '🖐️ 몽골군을 <b>손가락으로 눌러</b> 화살을 쏘아요. <b>총공격</b>이 올 때까지 성을 지키면 성공이에요(약 35초).<br>⚠️ 그 전에 성의 HP가 0이 되면 실패예요!',
-            win: '총공격까지 버텼다!',
-            after: '삼별초는 끝까지 싸웠지만 <b>1273년 제주도</b>에서 고려·몽골 연합군에게 무너졌어요. 이 게임에서 마지막에 성이 무너진 것도 그 때문이에요.',
-            lose: '성이 너무 일찍 무너졌다', why: '총공격이 오기도 전에 성문이 부서졌어요.'
+            how: '🖐️ 몽골군을 <b>손가락으로 눌러</b> 화살을 쏘아요. <b>30초</b> 동안 성을 지키면 성공이에요. 22초부터는 <b>총공격</b>이 와요.<br>🐎 <b>빠름</b>은 약하지만 빨리 오고, 🛡️ <b>튼튼</b>은 느리지만 여러 번 눌러야 해요.<br>⚠️ 그 전에 성의 HP가 0이 되면 실패예요!',
+            win: '총공격을 버텨 냈다!',
+            after: '이 게임에서는 성을 지켜 냈지만, 실제 삼별초는 끝까지 싸웠음에도 <b>1273년 제주도</b>에서 고려·몽골 연합군에게 진압되었어요.',
+            star: '성 HP 70 이상이면 ★★★, 35 이상이면 ★★',
+            lose: '성이 무너졌다', why: '몽골군을 막지 못해 성문이 부서졌어요.'
         },
         faction_balance_game: {
             box: 'faction-game-overlay', fail: 'end_faction_fail',
@@ -37,24 +40,30 @@
             how: '🖐️ 적은 쪽의 <b>등용 단추</b>를 눌러 두 당파의 차이를 <b>3명 이하</b>로 지켜요. 균형 시간 <b>30초</b>를 모으면 성공이에요.<br>⚠️ 차이가 4초 넘게 계속 벌어지면 ❤를 잃고, ❤3개를 모두 잃으면 실패예요!',
             win: '균형을 지켰다!',
             after: '영조는 <b>1742년</b> 성균관 입구에 <b>탕평비</b>를 세워 탕평의 뜻을 알렸어요.',
+            star: '❤ 3개 그대로면 ★★★, 2개면 ★★',
             lose: '균형이 무너졌다', why: '한쪽 당파가 조정을 차지하고 말았어요.'
         },
         heung_game: {
             box: 'heung-game-overlay', fail: 'end_heung_fail',
-            title: '척화비를 세워라', pic: img('heung.webp', '흥선 대원군'),
+            title: '척화비를 세워라',
+            pic: img('heung.webp', '흥선 대원군') + '<div class="og-demo" aria-hidden="true"><i class="rev"></i><i class="dot"></i><span>🚢</span><em>선을 그어 땅을 얻어요</em></div>',
+            winPic: img('Monument.webp', '척화비'),
+            winExtra: '<div class="og-stone"><b>비석에 새긴 큰 글씨</b><span class="han">洋夷侵犯 非戰則和 主和賣國</span>서양 오랑캐가 침입하는데 싸우지 않으면 화친하는 것이요, 화친을 주장하는 것은 나라를 팔아먹는 것이다.<b>작은 글씨</b><span class="han">戒我萬年子孫 丙寅作 辛未立</span>우리의 만대 자손에게 경고하노라! 병인년(1866)에 짓고 신미년(1871)에 세운다.<small>출처: 한국민족문화대백과사전 「척화비」, 실록위키 「척화비」(『고종실록』 8년 4월 25일). 비석에 따라 글자가 조금 다른 것도 있어요.</small></div>',
             story: '<b>병인양요</b>(1866년), <b>신미양요</b>(1871년)처럼 서양 세력이 쳐들어오자, 흥선 대원군은 서양과 교류하지 않겠다는 뜻을 굳혔어요.',
             how: '🖐️ <b>◀▲▼▶ 단추</b>를 누르고 있으면 움직여요. 선을 그려 땅을 확보해 숨은 그림을 <b>80%</b> 드러내요.<br>⚠️ 선을 긋는 동안 <b>이양선</b>에 부딪히면 ❤를 잃어요. ❤3개를 모두 잃으면 실패예요!',
             win: '척화비가 드러났다!',
             after: '<b>1871년</b>, 흥선 대원군은 서울과 전국 곳곳에 <b>척화비</b>를 세워 서양과 화친하지 않겠다는 뜻을 알렸어요.',
+            star: '❤ 3개 그대로면 ★★★, 2개면 ★★',
             lose: '이양선을 막지 못했다', why: '척화비를 다 세우기 전에 쓰러지고 말았어요.'
         },
         ahn_rhythm_game: {
             box: 'ahn-game-overlay', fail: 'end_ahn_fail',
             title: '하얼빈의 세 발', pic: img('ahn.webp', '안중근 의거 장면'),
             story: '<b>1909년 10월 26일</b>, 안중근은 하얼빈역에서 한국 침략에 앞장선 <b>이토 히로부미</b>를 기다렸어요.',
-            how: '🖐️ 불빛이 <b>선 위</b>를 지날 때 <b>발사 단추</b>를 눌러요. <b>3번</b> 맞히면 성공이에요.<br>⚠️ 놓치거나 헛쏘면 ❤를 잃고, ❤3개를 모두 잃으면 실패예요!',
+            how: '🖐️ <b>3, 2, 1</b>을 센 뒤, 불빛이 <b>선 위</b>를 지날 때 <b>발사 단추</b>를 눌러요. <b>3번</b> 맞히면 성공이에요.<br>⚠️ 놓치거나 헛쏘면 ❤를 잃고, ❤3개를 모두 잃으면 실패예요!',
             win: '코레아 우라!',
             after: '붙잡힌 안중근은 <b>1910년 3월</b> 뤼순 감옥에서 순국했어요. 옥에서 동양의 평화를 바라며 『동양평화론』을 쓰다가 끝맺지 못했지요.',
+            star: '❤ 3개 그대로면 ★★★, 2개면 ★★',
             lose: '거사에 실패했다', why: '총알은 빗나갔고 안중근은 그 자리에서 붙잡혔어요.'
         }
     };
@@ -99,15 +108,32 @@
         renderScene(scene);
     }
 
-    window.oldGameEnd = function (id, success, note) {
+    // 별: 이야기 모드에서 성공한 가장 좋은 기록만 저장한다 (실패한 BAD END는 저장하지 않는다)
+    const STAR_KEY = 'korean_history_stars';
+    const stars = () => { try { return JSON.parse(localStorage.getItem(STAR_KEY) || '{}') || {}; } catch (e) { return {}; } };
+    const bar = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+    function saveStars(id, n) {
+        try { const all = stars(); if (!(all[id] >= n)) { all[id] = n; localStorage.setItem(STAR_KEY, JSON.stringify(all)); } } catch (e) {}
+    }
+    // 연표 카드용: 이 장면에서 시작하는 미니게임의 별(없으면 빈 글자)
+    window.gameStarsFor = sceneId => {
+        try {
+            const sc = gameData[sceneId], all = stars();
+            const ch = (sc.choices || []).find(c => c.minigame && GAMES[c.minigame] && all[c.minigame]);
+            return ch ? bar(all[ch.minigame]) : '';
+        } catch (e) { return ''; }
+    };
+
+    window.oldGameEnd = function (id, success, note, starCount) {
         const g = GAMES[id];
         clearTimeout(timer);
         timer = setTimeout(() => {
             const fx = window.gameFx;
             if (success) {
                 sfx('win');
+                if (starCount) saveStars(id, starCount);
                 if (fx) { fx.flash('rgba(250, 204, 21, .45)'); if (id === 'bear_game' || id === 'river_game') fx.confetti(26); }
-                panel(g.title, g.pic, g.win, (note ? note + '<br>' : '') + g.after, '진행하기 ▶', () => leave(g, next));
+                panel(g.title, g.winPic || g.pic, g.win, (note ? note + '<br>' : '') + (starCount ? `<span class="og-stars">${bar(starCount)}</span><small class="og-starrule">${g.star}</small><br>` : '') + g.after + (g.winExtra || ''), '진행하기 ▶', () => leave(g, next));
             } else {
                 // 실패하면 다시 하지 않고 BAD END로 간다
                 sfx('fail');
