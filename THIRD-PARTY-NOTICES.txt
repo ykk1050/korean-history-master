@@ -186,3 +186,6 @@ Licensed under the MIT License, under the same terms as the text above.
 
 Scene music: sounds/title.mp3 ("Rising Dawn") and sounds/bgm_*.mp3 (era, crisis, liberation and sad-ending tracks), 12 files
 Generated with Suno (https://suno.com) AI by the project author while subscribed to a paid Suno plan (Premier), which grants commercial use rights for songs created during the subscription. Instrumental, no vocals. Files were loudness-normalized and re-encoded to mp3. Not a library or open-license file.
+
+Intro video (media/intro.mp4)
+Generated with Google Vids (AI) from the project author's own game illustrations as references; the title lettering was touched up in editing. Re-encoded to 720p H.264.

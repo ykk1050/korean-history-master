@@ -1,0 +1,21 @@
+/* 인트로 영상 */
+#intro { display: none; position: fixed; inset: 0; z-index: 20000; background: #efe6d2; overflow: hidden; touch-action: manipulation; }
+#intro.on { display: block; }
+#intro-stage { position: absolute; inset: 0; overflow: hidden; }
+#intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #efe6d2; will-change: transform; backface-visibility: hidden; transform: translate3d(0, 0, 0); }
+#intro-video.held { animation: intro-breathe 20s ease-in-out infinite alternate; }
+@keyframes intro-breathe { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(0, 0, 0) scale(1.02); } }
+@media (prefers-reduced-motion: reduce) { #intro-video.held { animation: none; } }
+#intro-skip { position: absolute; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); min-width: 88px; min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid #8a6b3a; background: rgba(60, 40, 20, .78); color: #fff7e4; font-size: 17px; font-weight: 700; cursor: pointer; z-index: 3; }
+#intro-hint { position: absolute; left: 0; right: 0; bottom: max(18px, env(safe-area-inset-bottom)); text-align: center; color: #5b4128; font-size: 16px; font-weight: 700; letter-spacing: .02em; opacity: 0; pointer-events: none; z-index: 2; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
+#intro-hint.on { animation: intro-blink 2.6s ease-in-out infinite; }
+@keyframes intro-blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+#intro-play { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-height: 64px; padding: 0 30px; border-radius: 16px; border: 2px solid #8a6b3a; background: rgba(60, 40, 20, .86); color: #fff7e4; font-size: 22px; font-weight: 800; cursor: pointer; z-index: 3; }
+#intro-play.on { display: block; }
+#intro-confirm { display: none; position: absolute; inset: 0; z-index: 4; background: rgba(30, 20, 10, .55); align-items: center; justify-content: center; }
+#intro-confirm.on { display: flex; }
+#intro-confirm .box { background: #fbf4e2; border: 3px solid #8a6b3a; border-radius: 16px; padding: 24px 28px; text-align: center; max-width: min(90vw, 420px); }
+#intro-confirm p { margin: 0 0 18px; font-size: 22px; font-weight: 800; color: #3b2a16; }
+#intro-confirm .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+#intro-confirm button { min-width: 130px; min-height: 52px; padding: 0 20px; border-radius: 12px; border: 2px solid #8a6b3a; font-size: 18px; font-weight: 800; cursor: pointer; background: #fff; color: #3b2a16; }
+#intro-confirm button.go { background: #8a4a1d; color: #fff7e4; }

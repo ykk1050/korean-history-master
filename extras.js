@@ -54,10 +54,14 @@
     const TRACK_VOL = 0.4;
     let wantTrack = 'title', curTrack = null, trackSrc = null, trackGain = null;
     const trackBuf = {}, trackLoading = {};
+    let introHold = false;   // 인트로 영상이 나오는 동안에는 게임 음악을 틀지 않는다
+    window.gameMusicHold = on => { introHold = on; if (!on) syncTrack(); };
+    window.gameSoundOn = () => soundOn;
     function syncTrack() {
         if (!ac) return;
-        if (wantTrack && !trackBuf[wantTrack] && !trackLoading[wantTrack]) {
-            const name = wantTrack;
+        const want = introHold ? null : wantTrack;
+        if (want && !trackBuf[want] && !trackLoading[want]) {
+            const name = want;
             trackLoading[name] = true;
             fetch(`sounds/${name}.mp3`)
                 .then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
@@ -66,7 +70,7 @@
                 .catch(() => {})
                 .then(() => { trackLoading[name] = false; syncTrack(); });
         }
-        const next = wantTrack && trackBuf[wantTrack] ? wantTrack : null;
+        const next = want && trackBuf[want] ? want : null;
         if (next === curTrack) return;
         if (trackSrc) {
             const src = trackSrc, g = trackGain;
@@ -196,7 +200,7 @@
         o.connect(g); g.connect(bgmGain); o.start(t); o.stop(t + 0.25);
     }
     function scheduleBgm() {
-        if (!ac || ac.state !== 'running' || trackSrc) return;
+        if (!ac || ac.state !== 'running' || trackSrc || introHold) return;
         const b = BGM[era], m = MOODS[mood];
         const scale = m.scale || b.scale, beat = b.beat * m.beat, root = b.root * m.root;
         if (nextTime < ac.currentTime) nextTime = ac.currentTime + 0.05;
