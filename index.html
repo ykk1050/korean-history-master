@@ -740,19 +740,19 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="extras.css?v=0.065">
-    <link rel="stylesheet" href="oldgames.css?v=0.065">
-    <link rel="stylesheet" href="minikit.css?v=0.065">
-    <link rel="stylesheet" href="hangul.css?v=0.065">
-    <link rel="stylesheet" href="imjin.css?v=0.065">
-    <link rel="stylesheet" href="seohee.css?v=0.065">
-    <link rel="stylesheet" href="salsu.css?v=0.065">
-    <link rel="stylesheet" href="hwaseong.css?v=0.065">
-    <link rel="stylesheet" href="daedong.css?v=0.065">
-    <link rel="stylesheet" href="march.css?v=0.065">
-    <link rel="stylesheet" href="dictionary.css?v=0.065">
-    <link rel="stylesheet" href="design.css?v=0.065">
-    <link rel="stylesheet" href="fx.css?v=0.065">
+    <link rel="stylesheet" href="extras.css?v=0.067">
+    <link rel="stylesheet" href="oldgames.css?v=0.067">
+    <link rel="stylesheet" href="minikit.css?v=0.067">
+    <link rel="stylesheet" href="hangul.css?v=0.067">
+    <link rel="stylesheet" href="imjin.css?v=0.067">
+    <link rel="stylesheet" href="seohee.css?v=0.067">
+    <link rel="stylesheet" href="salsu.css?v=0.067">
+    <link rel="stylesheet" href="hwaseong.css?v=0.067">
+    <link rel="stylesheet" href="daedong.css?v=0.067">
+    <link rel="stylesheet" href="march.css?v=0.067">
+    <link rel="stylesheet" href="dictionary.css?v=0.067">
+    <link rel="stylesheet" href="design.css?v=0.067">
+    <link rel="stylesheet" href="fx.css?v=0.067">
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen p-2 md:p-4 gap-4">
     <!-- 웅녀 미니게임 오버레이 -->
@@ -1102,7 +1102,7 @@
         역사의 선택: 광복을 향해서 · <span id="app-credit"></span> · <a href="credits.html" target="_blank" rel="noopener" class="underline inline-block py-3 px-2">출처와 라이선스</a>
 
     <script>
-        const VERSION = '0.065';
+        const VERSION = '0.067';
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('app-credit').textContent = `Created by gamtudyssam using AI · ${VERSION}`;
         });
@@ -5163,7 +5163,7 @@
                 updateScore(change);
                 showScorePopup(e.clientX, e.clientY, change);
                 FX('burst', e.clientX, e.clientY, { n: 8, color: change > 0 ? ['#4ade80', '#fde68a'] : ['#ef4444', '#fca5a5'] });
-                FX('sound', change > 0 ? 'select' : 'crisis');
+                FX('sound', change > 0 ? 'munch' : 'crisis');
                 img.remove();
             };
 
@@ -5244,9 +5244,7 @@
                 if (hofBtn) hofBtn.classList.remove('hidden');
             }
             
-            // 기존 초기화 로직
-            startGame();
-            
+            // 첫 화면(환영합니다)은 그대로 보여 준다. 「역사의 대장정 시작하기」를 누르면 startGame()으로 첫 사건이 열린다.
             // 처음 방문 시 명예의 전당 보여주기
             if (!sessionStorage.getItem('visited_hof')) {
                 openHofModal(false, true); // 두 번째 인자는 intro 모드 여부
@@ -5443,6 +5441,7 @@
 
             // 선택지 렌더링
             choicesDiv.innerHTML = '';
+            const shownAt = Date.now();   // 같은 자리를 연달아 두 번 눌러 다음 선택지가 눌리는 일을 막는다
             
             let choicesToRender = [...data.choices];
             if (data.type !== 'ending') {
@@ -5460,6 +5459,7 @@
                 
                 // 선택지 클릭 시 칭호 해금 (선택지에 unlock 속성이 있는 경우)
                 btn.addEventListener('click', () => {
+                    if (Date.now() - shownAt < 450) return;
                     console.log('Choice clicked:', choice.text, 'minigame:', choice.minigame);
                     if (choice.unlock) unlockTitle(choice.unlock);
 
@@ -5561,17 +5561,17 @@
             overlay.classList.remove('hidden');
         }
     </script>
-    <script src="extras.js?v=0.065"></script>
-    <script src="oldgames.js?v=0.065"></script>
-    <script src="fx.js?v=0.065"></script>
-    <script src="minikit.js?v=0.065"></script>
-    <script src="hangul.js?v=0.065"></script>
-    <script src="imjin.js?v=0.065"></script>
-    <script src="seohee.js?v=0.065"></script>
-    <script src="salsu.js?v=0.065"></script>
-    <script src="hwaseong.js?v=0.065"></script>
-    <script src="daedong.js?v=0.065"></script>
-    <script src="march.js?v=0.065"></script>
-    <script src="dictionary.js?v=0.065"></script>
+    <script src="extras.js?v=0.067"></script>
+    <script src="oldgames.js?v=0.067"></script>
+    <script src="fx.js?v=0.067"></script>
+    <script src="minikit.js?v=0.067"></script>
+    <script src="hangul.js?v=0.067"></script>
+    <script src="imjin.js?v=0.067"></script>
+    <script src="seohee.js?v=0.067"></script>
+    <script src="salsu.js?v=0.067"></script>
+    <script src="hwaseong.js?v=0.067"></script>
+    <script src="daedong.js?v=0.067"></script>
+    <script src="march.js?v=0.067"></script>
+    <script src="dictionary.js?v=0.067"></script>
 </body>
 </html>

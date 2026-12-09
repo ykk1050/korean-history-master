@@ -114,6 +114,7 @@
     const stars = () => { try { return JSON.parse(localStorage.getItem(STAR_KEY) || '{}') || {}; } catch (e) { return {}; } };
     const bar = n => '★'.repeat(n) + '☆'.repeat(3 - n);
     function saveStars(id, n) {
+        if (window.miniKit && window.miniKit.practicing()) return;
         try { const all = stars(); if (!(all[id] >= n)) { all[id] = n; localStorage.setItem(STAR_KEY, JSON.stringify(all)); } } catch (e) {}
     }
     // 연표 카드용: 이 장면에서 시작하는 미니게임의 별(없으면 빈 글자)
@@ -148,7 +149,7 @@
                     if (g.box === 'defense-game-window') bx.classList.add('hidden');
                     lockBodyScroll(false);
                     window.startMinigame(id, next);
-                });
+                }, null, id);
             }
         }, 700);
     };

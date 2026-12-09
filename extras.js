@@ -47,7 +47,52 @@
             .then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
             .then(buf => { buffers[n] = buf; })
             .catch(() => {}));
+        syncTrack();
         startBgm();
+    }
+    // 장면마다 Suno로 만든 곡을 반복해 튼다. 곡은 필요할 때 처음 불러오고, 못 불러오면 코드 음악이 이어진다.
+    const TRACK_VOL = 0.4;
+    let wantTrack = 'title', curTrack = null, trackSrc = null, trackGain = null;
+    const trackBuf = {}, trackLoading = {};
+    function syncTrack() {
+        if (!ac) return;
+        if (wantTrack && !trackBuf[wantTrack] && !trackLoading[wantTrack]) {
+            const name = wantTrack;
+            trackLoading[name] = true;
+            fetch(`sounds/${name}.mp3`)
+                .then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+                .then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
+                .then(buf => { trackBuf[name] = buf; })
+                .catch(() => {})
+                .then(() => { trackLoading[name] = false; syncTrack(); });
+        }
+        const next = wantTrack && trackBuf[wantTrack] ? wantTrack : null;
+        if (next === curTrack) return;
+        if (trackSrc) {
+            const src = trackSrc, g = trackGain;
+            g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), ac.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 1.0);
+            setTimeout(() => { try { src.stop(); } catch (e) {} }, 1100);
+            trackSrc = null; trackGain = null;
+        }
+        curTrack = next;
+        if (next) {
+            trackGain = ac.createGain();
+            trackGain.gain.setValueAtTime(0.0001, ac.currentTime);
+            trackGain.gain.exponentialRampToValueAtTime(TRACK_VOL, ac.currentTime + 1.5);
+            trackGain.connect(ac.destination);
+            trackSrc = ac.createBufferSource();
+            trackSrc.buffer = trackBuf[next]; trackSrc.loop = true;
+            trackSrc.connect(trackGain); trackSrc.start();
+        }
+    }
+    const ERA_TRACK = { gojoseon: 'bgm_gojoseon', samguk: 'bgm_three', nambuk: 'bgm_silla', goryeo: 'bgm_goryeo',
+        joseon1: 'bgm_joseon1', joseon2: 'bgm_joseon2', gaehang: 'bgm_ports', ilje: 'bgm_colony' };
+    function trackFor(id, type) {
+        if (id === 'liberation_day' || type === 'good') return 'bgm_liberation';
+        if (type === 'crisis') return 'bgm_crisis';
+        if (type === 'ending') return 'bgm_sad';
+        return ERA_TRACK[era] || null;
     }
     // 코드로 만든 소리(파일 없음): 총소리와 카운트다운 박자. 소리 끄기를 따른다.
     function synth(name) {
@@ -57,6 +102,20 @@
             o.type = 'square'; o.frequency.value = 660;
             g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
             o.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + 0.14);
+            return;
+        }
+        if (name === 'munch') {   // 아삭아삭 두 입 + 맛있다는 듯 올라가는 소리
+            [0, 0.11].forEach((dt, i) => {
+                const len = Math.floor(ac.sampleRate * 0.07), nb = ac.createBuffer(1, len, ac.sampleRate), d = nb.getChannelData(0);
+                for (let k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 2);
+                const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+                src.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = 1800 + i * 500; bp.Q.value = 0.9; g.gain.value = 0.9;
+                src.connect(bp); bp.connect(g); g.connect(sfxGain); src.start(t + dt);
+            });
+            const o = ac.createOscillator(), og = ac.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(520, t + 0.2); o.frequency.exponentialRampToValueAtTime(780, t + 0.36);
+            og.gain.setValueAtTime(0.0001, t + 0.2); og.gain.exponentialRampToValueAtTime(0.16, t + 0.24); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+            o.connect(og); og.connect(sfxGain); o.start(t + 0.2); o.stop(t + 0.42);
             return;
         }
         const n = Math.floor(ac.sampleRate * 0.28), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
@@ -70,7 +129,7 @@
         o.connect(og); og.connect(sfxGain); o.start(t); o.stop(t + 0.2);
     }
     function play(name) {
-        if (soundOn && ac && (name === 'shot' || name === 'tick')) { synth(name); return; }
+        if (soundOn && ac && (name === 'shot' || name === 'tick' || name === 'munch')) { synth(name); return; }
         if (!soundOn || !ac || !buffers[name]) return;
         const src = ac.createBufferSource(), g = ac.createGain();
         g.gain.value = SFX_VOL[name];
@@ -91,9 +150,10 @@
         ilje:     { root: 196.0, scale: [0, 3, 5, 7, 8], beat: 0.60, seed: 83 }
     };
     const phrases = {};
-    function phrase(key) {
-        if (phrases[key]) return phrases[key];
-        let s = BGM[key].seed, at = 2;
+    function phrase(key, seed) {
+        const ck = key + '|' + seed;
+        if (phrases[ck]) return phrases[ck];
+        let s = (seed || BGM[key].seed) % 2147483646 + 1, at = 2;
         const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
         const notes = [];
         for (let i = 0; i < 32; i++) {
@@ -101,7 +161,7 @@
             if (i % 8 === 7) at = i % 16 === 15 ? 0 : 3;
             notes.push(i % 4 !== 0 && rnd() < 0.3 ? null : at);
         }
-        return (phrases[key] = notes);
+        return (phrases[ck] = notes);
     }
     function tone(freq, t, len, type, vol) {
         const o = ac.createOscillator(), g = ac.createGain();
@@ -112,18 +172,46 @@
         o.connect(g); g.connect(bgmGain);
         o.start(t); o.stop(t + len + 0.05);
     }
+    // 장면마다 다른 가락: 시대 음계를 바탕으로, 장면 번호로 가락과 악기를, 장면 종류로 분위기를 바꾼다.
+    //  calm=시대 기본, tense=위기(빠르고 낮고 북소리), bright=광복(밝고 종소리), sad=BAD END(느리고 낮음)
+    const MOODS = {
+        calm:   { scale: null, beat: 1, root: 1 },
+        tense:  { scale: [0, 1, 5, 7, 8], beat: 0.72, root: 0.75 },
+        bright: { scale: [0, 2, 4, 7, 9], beat: 0.82, root: 1.5 },
+        sad:    { scale: [0, 3, 5, 7, 10], beat: 1.45, root: 0.5 }
+    };
+    const TIMBRES = ['triangle', 'pluck', 'flute'];
+    let mood = 'calm', seed = 0, timbre = 'triangle';
+    function hash(str) { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 1000003; return h; }
+    function setMusic(id, type) {
+        mood = id === 'liberation_day' || type === 'good' ? 'bright' : type === 'crisis' ? 'tense' : type === 'ending' ? 'sad' : 'calm';
+        seed = hash(id);
+        timbre = mood === 'calm' ? TIMBRES[seed % 3] : (mood === 'sad' ? 'flute' : (mood === 'bright' ? 'pluck' : 'triangle'));
+        step = 0;   // 새 장면은 가락의 처음부터
+    }
+    function thump(t) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.18);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        o.connect(g); g.connect(bgmGain); o.start(t); o.stop(t + 0.25);
+    }
     function scheduleBgm() {
-        if (!ac || ac.state !== 'running') return;
-        const b = BGM[era];
+        if (!ac || ac.state !== 'running' || trackSrc) return;
+        const b = BGM[era], m = MOODS[mood];
+        const scale = m.scale || b.scale, beat = b.beat * m.beat, root = b.root * m.root;
         if (nextTime < ac.currentTime) nextTime = ac.currentTime + 0.05;
         while (nextTime < ac.currentTime + 0.5) {
-            const n = phrase(era)[step % 32];
+            const n = phrase(era, seed + (mood === 'calm' ? 0 : 99991))[step % 32];
             if (n !== null) {
-                const semi = b.scale[n % 5] + 12 * Math.floor(n / 5);
-                tone(b.root * Math.pow(2, semi / 12), nextTime, b.beat * 1.8, 'triangle', 0.7);
+                const f = root * Math.pow(2, (scale[n % 5] + 12 * Math.floor(n / 5)) / 12);
+                if (timbre === 'pluck') tone(f, nextTime, beat * 0.9, 'triangle', 0.8);
+                else if (timbre === 'flute') tone(f, nextTime, beat * 2.4, 'sine', 0.75);
+                else tone(f, nextTime, beat * 1.8, 'triangle', 0.7);
+                if (mood === 'bright') tone(f * 2, nextTime, beat * 0.6, 'sine', 0.25);   // 종소리 같은 윗소리
             }
-            if (step % 8 === 0) tone(b.root / 2, nextTime, b.beat * 7, 'sine', 0.45);
-            nextTime += b.beat; step++;
+            if (step % 8 === 0) tone(root / 2, nextTime, beat * 7, 'sine', mood === 'sad' ? 0.3 : 0.45);
+            if (mood === 'tense' && step % 2 === 0) thump(nextTime);                      // 두근두근 북소리
+            nextTime += beat; step++;
         }
     }
     window.gameSfx = play;
@@ -270,6 +358,9 @@
         const finished = id === 'liberation_day';
         const prevEra = era;
         if (eraOf[id]) era = eraOf[id];
+        setMusic(id, data.type);
+        wantTrack = trackFor(id, data.type);
+        syncTrack();
 
         // 앞 사건을 지나 다음 사건에 닿으면 앞 사건 카드를 얻는다 (처음으로 돌아가기·책갈피 건너뛰기는 제외)
         if (id === 'start') lastHistory = null;
