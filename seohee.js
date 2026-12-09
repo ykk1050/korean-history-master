@@ -7,7 +7,7 @@
     // ok: 맞는 카드. 나머지는 땅을 내주거나 겁먹거나 엉뚱한 말
     const ROUNDS = [
         {
-            time: 15,
+            time: 17,
             say: '나는 큰 나라의 귀한 사람이다. 뜰에서 내게 절을 올려라!', yes: '으음… 좋다. 마주 앉아 이야기하자.',
             cards: [
                 { t: '대등한 예법', d: '뜰에서 절하는 것은 신하가 임금께 하는 예법이오. 두 나라 대신이 만났으니 마주 앉읍시다.', ok: true },
@@ -17,7 +17,7 @@
             ]
         },
         {
-            time: 14,
+            time: 16,
             say: '고려는 신라 땅에서 일어났다. 고구려의 옛 땅은 우리 거란의 것이다!', yes: '으음… 고려라는 이름이 그런 뜻이었나.',
             cards: [
                 { t: '고구려를 이은 나라', d: '우리나라가 바로 고구려를 이었소. 그래서 이름을 고려라 하고 평양을 서울로 삼았소.', ok: true },
@@ -27,7 +27,7 @@
             ]
         },
         {
-            time: 13,
+            time: 15,
             say: '그런데도 고려가 우리 땅을 넘보고 있지 않느냐!', yes: '그, 그건… 할 말이 없구나.',
             cards: [
                 { t: '동경도 우리 땅', d: '땅으로 따지면 거란의 동경(요양)도 옛 고구려 땅이니 우리 땅이라 해야 하오.', ok: true },
@@ -37,7 +37,7 @@
             ]
         },
         {
-            time: 12,
+            time: 14,
             say: '우리와 땅을 맞대고 있으면서, 어찌 바다 건너 송나라만 섬기느냐?', yes: '여진이 길을 막고 있었단 말이냐…',
             cards: [
                 { t: '여진이 길을 막음', d: '압록강 안팎도 우리 땅인데 여진이 가로막고 있어 거란에 오갈 수가 없었소.', ok: true },
@@ -47,7 +47,7 @@
             ]
         },
         {
-            time: 11,
+            time: 13,
             say: '80만 대군이 와 있다! 항복하지 않으면 모두 쓸어버리겠다!', yes: '좋다… 그 말을 황제 폐하께 전하겠다.',
             cards: [
                 { t: '여진을 쫓고 국교', d: '여진을 쫓아내고 옛 땅을 되찾아 성을 쌓고 길이 통하면, 어찌 거란과 오가지 않겠소?', ok: true },
@@ -60,7 +60,7 @@
     const LATE_LINES = ['왜 대답이 없느냐? 할 말이 없는 게로구나!', '꿀 먹은 벙어리로군. 고려에는 말할 사람도 없느냐?', '대답을 못 하는 걸 보니 내 말이 맞구나!'];
 
     let overlay, next, round = 0, power = START, fast = 0, left = 0, total = 0, state = 'idle';
-    let raf = null, last = 0, wait = null, typing = null;
+    let raf = null, last = 0, wait = null, typing = null, slips = 0;
     const $ = sel => overlay.querySelector(sel);
     const sfx = name => { if (window.gameSfx) window.gameSfx(name); };
     const fx = () => !window.gameFxOn || window.gameFxOn();
@@ -107,6 +107,7 @@
         $('.sh-panel-pic').textContent = pic;
         $('.sh-panel h2').textContent = title;
         $('.sh-panel p').innerHTML = text;
+        { const r = $('.sh-panel .mk-retry'); if (r) r.remove(); }
         const b = $('.sh-panel button');
         b.textContent = label;
         b.onclick = action;
@@ -122,6 +123,7 @@
         round = 0;
         power = START;
         fast = 0;
+        slips = 0;
         overlay.classList.remove('show-panel');
         meter();
         ask();
@@ -220,10 +222,16 @@
         lose(card.card.r, WRONG);
     }
 
+    // 실패 창: 결말 보기 옆에 「이 게임만 다시 해 보기」
+    function retryBtn() {
+        if (window.miniKit) window.miniKit.retry($('.sh-panel button'), () => { close(); window.startMinigame('seohee_game', next); });
+    }
+
     function lose(text, amount) {
         power -= amount;
+        slips++;
         delta(-amount);
-        sfx('crisis');
+        if (window.miniKit) window.miniKit.bad(null); else sfx('crisis');
         $('.sh-say.son em').textContent = text;
         const son = $('.sh-son');
         son.classList.remove('angry');
@@ -237,6 +245,7 @@
         wait = setTimeout(() => {
             sfx('fail');
             panel('💢', '담판이 깨졌어요', '거란의 기세가 너무 세져서 소손녕이 자리를 박차고 나갔어요.<br>땅을 내주거나 겁을 먹으면 거란은 더 많은 것을 요구해요.', '결말 보기 ▶', fall);
+            retryBtn();
         }, 1100);
     }
 
@@ -257,6 +266,7 @@
         seo.classList.add('on');
         wait = setTimeout(() => {
             sfx('slam');
+            if (window.gameFx) { const r = $('.sh-son').getBoundingClientRect(); window.gameFx.burst(r.left + r.width / 2, r.top + r.height * 0.35, { n: 10, dist: 60, color: ['#facc15', '#fff7d6'] }); }
             if (fx()) {
                 sprite($('.sh-lines'), 'fx_lines.webp', 4, 7, 24);
                 sprite($('.sh-crit'), 'fx_crit.webp', 6, 22, 30);
@@ -351,13 +361,32 @@
             panel('💢', '담판이 실패했어요',
                 `모든 말에 반박은 했지만, 남은 기세가 <b>${power}</b>로 거란 쪽에 기울어 있어요.<br>틀린 말과 늦은 대답 때문에 소손녕은 고려를 얕잡아 보았어요.`,
                 '결말 보기 ▶', fall);
+            retryBtn();
             return;
         }
         sfx('win');
+        // 별: 틀린 말·늦은 대답이 0번이면 ★★★, 1번이면 ★★, 2번 이상이면 ★
+        const stars = slips === 0 ? 3 : (slips === 1 ? 2 : 1);
+        if (window.miniKit) window.miniKit.save('seohee_game', stars);
+        const starHtml = window.miniKit ? window.miniKit.starsHtml(stars, '틀린 말·늦은 대답이 0번이면 ★★★, 1번이면 ★★') + '<br>' : '';
         panel('🏯', '강동 6주를 얻다',
-            `번뜩이는 반박 <b>${fast}</b> / ${ROUNDS.length} · 남은 기세 <b>${power}</b><br>993년, 서희는 싸우지 않고 말로 거란 군대를 돌려보냈어요.<br>그 뒤 고려는 압록강 동쪽의 <b>여진을 몰아내고 성을 쌓아</b><br><b>강동 6주</b>를 얻고, 땅을 압록강까지 넓혔어요.`,
+            starHtml + `번뜩이는 반박 <b>${fast}</b> / ${ROUNDS.length} · 남은 기세 <b>${power}</b><br>993년, 서희는 싸우지 않고 말로 거란 군대를 돌려보냈어요.<br>그 뒤 고려는 압록강 동쪽의 <b>여진을 몰아내고 성을 쌓아</b><br><b>강동 6주</b>를 얻고, 땅을 압록강까지 넓혔어요.`,
             '진행하기 ▶', finish);
+        $('.sh-panel-pic').innerHTML = MAP;
     }
+
+    // 강동 6주를 간단히 그린 그림(위치·모양은 대략). 고을 이름은 한국민족문화대백과사전·한국어 위키백과에서 확인
+    const MAP = `<svg class="sh-map" viewBox="0 0 360 200" role="img" aria-label="강동 6주를 간단히 그린 그림">
+        <rect width="360" height="200" rx="14" fill="#cfe8f5"/>
+        <path d="M70 0 H360 V200 H40 Q70 150 52 112 Q40 60 70 0Z" fill="#e9dcae" stroke="#b79b55" stroke-width="2"/>
+        <path d="M82 38 Q190 14 352 24" fill="none" stroke="#3b82f6" stroke-width="5" stroke-linecap="round"/>
+        <path d="M70 168 Q170 138 352 150" fill="none" stroke="#3b82f6" stroke-width="5" stroke-linecap="round"/>
+        <path d="M84 52 Q190 30 346 40 L346 138 Q170 126 70 152 Q58 110 84 52Z" fill="#facc15" fill-opacity=".28" stroke="#d97706" stroke-width="2" stroke-dasharray="6 5"/>
+        <g font-family="'Gowun Dodum',sans-serif" font-weight="800" font-size="13" text-anchor="middle">
+            <text x="298" y="16" fill="#1d4ed8">압록강</text><text x="300" y="182" fill="#1d4ed8">청천강</text><text x="26" y="96" fill="#1e40af">서해</text>
+            <g fill="#b91c1c"><circle cx="110" cy="66" r="6"/><circle cx="196" cy="56" r="6"/><circle cx="118" cy="104" r="6"/><circle cx="178" cy="96" r="6"/><circle cx="236" cy="92" r="6"/><circle cx="292" cy="82" r="6"/></g>
+            <g fill="#292524"><text x="110" y="54">용주</text><text x="196" y="44">흥화진</text><text x="118" y="124">철주</text><text x="178" y="116">통주</text><text x="236" y="112">곽주</text><text x="292" y="102">귀주</text></g>
+        </g></svg><small class="sh-map-note">간단히 그린 그림이에요. 위치와 모양은 대략이에요.</small>`;
 
     function close() {
         state = 'idle';

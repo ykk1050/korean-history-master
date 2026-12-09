@@ -27,3 +27,29 @@
     .ss-bottom { flex-direction: column; }
     .ss-act { width: 100%; }
 }
+
+/* 규칙 시연(설명 화면): 6초마다 되풀이. 움직임 줄이기에서는 멈춘 그림 */
+.ss-panel-pic { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.ss-demo { width: 300px; font-size: 13px; line-height: 1.2; }
+.ss-demo > div { position: relative; height: 62px; margin: 3px 0; border-radius: 8px; overflow: hidden; border: 2px solid #d6a756; }
+.ss-demo b { position: absolute; left: 6px; top: 3px; z-index: 2; font-size: 12px; color: #fff; text-shadow: 0 1px 2px #000; }
+.ss-demo .ss-d1 { background: #84a35c; }
+.ss-demo .ss-d2 { background: linear-gradient(90deg, #84a35c 0 30%, #5aa7d6 30% 70%, #84a35c 70%); }
+.ss-demo .zone { position: absolute; top: 18px; bottom: 6px; left: 45%; width: 25%; background: rgba(253,224,71,.5); border: 2px dashed #fde047; box-sizing: border-box; }
+.ss-demo .ss-d2 .zone { left: 38%; width: 24%; }
+.ss-demo i { position: absolute; width: 16px; height: 16px; border-radius: 50%; top: 32px; }
+.ss-demo .en { background: #dc2626; left: 4%; animation: ss-en 6s ease-in-out infinite; }
+.ss-demo .we { background: #2563eb; left: 80%; animation: ss-we 6s ease-in-out infinite; }
+.ss-demo .tr { background: #dc2626; top: 26px; left: 86%; animation: ss-tr 6s linear infinite; }
+.ss-demo .tr.t2 { top: 42px; animation-delay: -.5s; }
+.ss-demo .cv { background: #2563eb; top: 34px; left: 104%; animation: ss-cv 6s ease-in infinite; }
+.ss-demo em { position: absolute; right: 6px; top: 3px; z-index: 2; font-style: normal; font-weight: 900; color: #fde047; text-shadow: 0 1px 3px #000; animation: ss-now 6s steps(1) infinite; }
+@keyframes ss-en { 0% { left: 4%; } 45% { left: 52%; } 55%, 100% { left: 68%; } }
+@keyframes ss-we { 0%, 40% { left: 80%; } 50% { left: 60%; } 100% { left: 96%; } }
+@keyframes ss-tr { 0%, 10% { left: 86%; } 60%, 100% { left: 40%; } }
+@keyframes ss-cv { 0%, 50% { left: 104%; } 85%, 100% { left: 30%; } }
+@keyframes ss-now { 0%, 40% { opacity: 0; } 41%, 60% { opacity: 1; } 61%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .ss-demo .en, .ss-demo .we, .ss-demo .tr, .ss-demo .cv, .ss-demo em { animation: none; }
+    .ss-demo .en { left: 52%; } .ss-demo .we { left: 66%; } .ss-demo .tr { left: 50%; } .ss-demo .cv { left: 70%; } .ss-demo em { opacity: 1; }
+}

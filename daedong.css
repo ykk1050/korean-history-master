@@ -38,3 +38,6 @@
     .dd-top strong { font-size: 16px; }
     .dd-face { height: 52px; width: 52px; }
 }
+
+/* 완성한 지도를 크게 보여 주는 창 */
+.dd-panel-pic img.dd-bigmap { height: clamp(200px, 56vh, 640px); width: auto; max-width: 90%; image-rendering: auto; border: 3px solid #d6a756; border-radius: 6px; box-shadow: 0 6px 16px #0003; cursor: pointer; }

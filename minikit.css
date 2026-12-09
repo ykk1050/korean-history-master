@@ -1,0 +1,5 @@
+/* 미니게임 공통: 별, 다시 해 보기 단추 */
+.og-stars { display: block; font-size: 34px; letter-spacing: 6px; color: #d97706; line-height: 1.2; }
+.og-starrule { display: block; font-size: 13px; color: #57534e; margin-bottom: 4px; }
+.mk-retry { min-height: 48px; padding: 0 28px; margin-top: 8px; border-radius: 999px; border: 2px solid #78350f; background: #fffbeb; color: #78350f; font-size: 18px; font-weight: 800; }
+.mk-retry:active { transform: translateY(2px); }

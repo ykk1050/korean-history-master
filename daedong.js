@@ -70,6 +70,7 @@
         mode = 'idle';
         drag = null;
         overlay.classList.add('show-panel');
+        if (window.miniKit) window.miniKit.clearRetry($('.dd-panel'));
         $('.dd-panel-pic').innerHTML = pic;
         $('.dd-panel h2').textContent = title;
         $('.dd-panel p').innerHTML = text;
@@ -153,6 +154,7 @@
         placed++;
         unf.push({ p: i, t: 0 });
         sfx('paper'); sfx('cardput');
+        if (window.miniKit) { const cr = canvas.getBoundingClientRect(); window.miniKit.ok([cr.left + board.x + board.w / 2, cr.top + board.y + (p.y0 + p.y1) / 2 * board.k]); }
         if (fxOn()) flash = 0.35;
         pop('딱 맞았다!', board.x + board.w / 2, board.y + p.y0 * board.k, '#fde047', 1.2);
         overlay.dataset.placed = placed;
@@ -165,7 +167,8 @@
     }
     function miss(d, row) {
         lives--; wrongs++;
-        sfx('crisis'); sfx('impact');
+        if (window.miniKit) window.miniKit.bad($('.dd-box')); else sfx('crisis');
+        sfx('impact');
         hurt = 1;
         if (fxOn()) shake = 10;
         const r = PIECES[row];
@@ -236,11 +239,13 @@
         if (right) {
             rightQ++;
             sfx('success');
+            if (window.miniKit) window.miniKit.ok(b);
             if (fxOn()) flash = 0.3;
             say(`<b>맞아요!</b> 금이 ${quiz.n - 1}개, 칸이 ${quiz.n}개이니 지도로 재면 <b>${quiz.n * 10}리</b>예요.`);
         } else {
             lives--;
-            sfx('crisis'); sfx('impact');
+            if (window.miniKit) window.miniKit.bad($('.dd-box')); else sfx('crisis');
+            sfx('impact');
             hurt = 1;
             if (fxOn()) shake = 10;
             if (b) b.classList.add('wrong');
@@ -552,13 +557,27 @@
         mode = 'ending';
         status();
         sfx('fail');
-        setTimeout(() => panel('💢', title, `${text}<br><b>대동여지도는 끝내 완성되지 못했어요.</b>`, '결말 보기 ▶', () => { close(); renderScene('end_daedong_fail'); }), 900);
+        setTimeout(() => {
+            panel('💢', title, `${text}<br><b>대동여지도는 끝내 완성되지 못했어요.</b>`, '결말 보기 ▶', () => { close(); renderScene('end_daedong_fail'); });
+            if (window.miniKit) window.miniKit.retry($('.dd-panel button'), () => { close(); window.startMinigame('daedong_game', next); });
+        }, 900);
     }
 
+    // 성공하면 완성한 대동여지도를 한 번 크게 보여 준 뒤 결과 창으로 간다 (그림을 누르거나 단추를 누르면 넘어간다)
     function result() {
         sfx('win');
+        if (!ok()) return resultPanel();
+        panel('<img class="dd-bigmap" src="dd_map.webp" alt="완성한 대동여지도">', '대동여지도가 완성되었다!',
+            '22첩을 모두 이어 붙인 모습이에요.', '계속하기 ▶', resultPanel);
+        $('.dd-panel-pic').onclick = resultPanel;
+    }
+    function resultPanel() {
+        $('.dd-panel-pic').onclick = null;
+        const n = lives >= 3 ? 3 : (lives === 2 ? 2 : 1);
+        if (window.miniKit) window.miniKit.save('daedong_game', n);
+        const star = window.miniKit ? window.miniKit.starsHtml(n, '❤ 3개 그대로면 ★★★, 2개면 ★★, 1개면 ★') : '';
         panel(kim, '대동여지도 완성',
-            `한 번에 맞춘 지도첩 <b>${Math.max(0, PIECES.length - wrongs)}</b> / ${PIECES.length} · 맞힌 길 <b>${rightQ}</b> / 3<br>대동여지도는 1861년 김정호가 <b>목판</b>으로 찍어 낸 <b>22첩</b>의 전국 지도예요. 산은 이어진 <b>산줄기</b>로 그리고, 길에는 <b>10리마다 점</b>을 찍고, 고을·역·봉수 같은 것은 <b>지도표</b>의 기호로 나타냈어요. 접으면 책처럼 들고 다닐 수 있어 누구나 쓰기 편했지요.<br><small>김정호가 전국을 걸어 다니고 백두산을 오르내리며 지도를 만들었다는 이야기는 근거가 거의 없다고 해요. 흥선 대원군이 목판을 불태웠다는 이야기도 근거가 없어요. 목판이 지금도 국립중앙박물관 등에 남아 있거든요.</small>`,
+            `${star}한 번에 맞춘 지도첩 <b>${Math.max(0, PIECES.length - wrongs)}</b> / ${PIECES.length} · 맞힌 길 <b>${rightQ}</b> / 3<br>대동여지도는 1861년 김정호가 <b>목판</b>으로 찍어 낸 <b>22첩</b>의 전국 지도예요. 산은 이어진 <b>산줄기</b>로 그리고, 길에는 <b>10리마다 점</b>을 찍고, 고을·역·봉수 같은 것은 <b>지도표</b>의 기호로 나타냈어요. 접으면 책처럼 들고 다닐 수 있어 누구나 쓰기 편했지요.<br><small>김정호가 전국을 걸어 다니고 백두산을 오르내리며 지도를 만들었다는 이야기는 근거가 거의 없다고 해요. 흥선 대원군이 목판을 불태웠다는 이야기도 근거가 없어요. 목판이 지금도 국립중앙박물관 등에 남아 있거든요.</small>`,
             '진행하기 ▶', finish);
     }
 

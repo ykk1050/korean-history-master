@@ -31,6 +31,10 @@
     const $ = sel => overlay.querySelector(sel);
     const sfx = name => { if (window.gameSfx) window.gameSfx(name); };
     const fxOn = () => !window.gameFxOn || window.gameFxOn();
+    // 틀렸을 때: 붉은 테두리·흔들림·소리 (효과 스위치를 따른다)
+    const bad = () => { if (window.miniKit) window.miniKit.bad(overlay.querySelector('.ss-box')); else sfx('crisis'); };
+    // 잘했을 때: 캔버스 위 (x, y 비율) 자리에서 금빛 조각
+    const goodFx = (x, y) => { const g = window.gameFx; if (g && canvas) { const r = canvas.getBoundingClientRect(); g.burst(r.left + x * W, r.top + y * H, { n: 8, dist: 44, color: ['#facc15', '#fff7d6'] }); } };   // 소리는 clash·slam이 이미 난다
 
     function build() {
         overlay = document.createElement('div');
@@ -60,13 +64,18 @@
         $('.ss-panel h2').textContent = title;
         $('.ss-panel p').innerHTML = text;
         const b = $('.ss-panel button');
+        if (window.miniKit) window.miniKit.clearRetry($('.ss-panel'));
         b.textContent = label;
         b.onclick = action;
     }
     const portrait = '<img src="ss_eulji.webp" alt="을지문덕">';
+    // 규칙 시연: ① 노란 칸에서 싸우는 척 ② 반쯤 건널 때 총공격 (움직임 줄이기에서는 멈춘 그림)
+    const demo = '<div class="ss-demo" aria-hidden="true">' +
+        '<div class="ss-d1"><b>① 노란 칸에서 싸우는 척</b><span class="zone"></span><i class="en"></i><i class="we"></i></div>' +
+        '<div class="ss-d2"><b>② 반쯤 건널 때 총공격!</b><span class="zone"></span><i class="tr"></i><i class="tr t2"></i><i class="cv"></i><em>지금!</em></div></div>';
 
     function intro() {
-        panel(portrait, '을지문덕의 유인 작전',
+        panel(portrait + demo, '을지문덕의 유인 작전',
             '612년, 수나라가 113만 대군으로 쳐들어오고, <b>30만 5천 명의 별동대</b>가 평양성으로 향했어요.<br>을지문덕은 적의 식량이 모자란 것을 알아차리고 꾀를 냈어요.<br>① 수나라 선봉이 <b>노란 칸</b>에 들어오면 <b>싸우는 척</b>하고 거짓으로 져서 달아나요.<br>② 지쳐 돌아가는 적이 <b>살수를 반쯤 건넜을 때</b> 총공격!<br><small>너무 일찍 달아나면 의심을 받고, 늦으면 따라잡혀 병력을 잃어요.</small>',
             '작전 시작', begin);
     }
@@ -106,7 +115,7 @@
         const spot = where();
         if (spot === 'early') {
             doubt++;
-            sfx('crisis');
+            bad();
             pop('"싸우지도 않고 달아나? 수상한데…"', 0.3, 0.24, '#fecaca');
             pop('의심 +1', 0.5, 0.5, '#ef4444', 1.6);
             hurt = 0.7;
@@ -121,6 +130,7 @@
         }
         const mid = ZA + FEINTS[stage].width / 2, good = Math.abs(front - mid) < FEINTS[stage].width * 0.25;
         if (good) perfect++;
+        if (good) goodFx(front + 0.03, LANES[1]);
         clash(good ? '완벽한 연기!' : '좋아!');
         fight(true, good
             ? `<b>완벽한 거짓 패배!</b> 진 척하고 달아나요. (${stage + 1} / ${FEINTS.length})`
@@ -130,7 +140,7 @@
     // 늦으면 따라잡혀 기병 하나를 잃고, 이번 유인은 실패(같은 자리에서 다시)
     function caught() {
         lives--;
-        sfx('crisis');
+        bad();
         clash('');
         hurt = 1;
         if (fxOn()) shake = 12;
@@ -207,7 +217,7 @@
         const f = frac();
         if (f < EARLY) {
             lives--;
-            sfx('crisis');
+            bad();
             hurt = 0.6;
             pop('"매복이다! 멈춰라!"', 0.75, 0.25, '#fecaca');
             status();
@@ -218,6 +228,7 @@
             return;
         }
         judge = f >= BEST[0] && f <= BEST[1] ? '완벽한 기습' : '기습 성공';
+        goodFx(0.5, 0.45);
         mode = 'charge';
         timer = 3.4;
         sfx('slam');
@@ -504,14 +515,21 @@
     // 실패하면 다시 하지 않고 실제 결말로 간다
     function fail(title, text) {
         sfx('fail');
-        setTimeout(() => panel('💢', title, `${text}<br><b>을지문덕의 작전이 무너졌어요.</b>`, '결말 보기 ▶', () => { close(); renderScene('end_salsu_fail'); }), 700);
+        setTimeout(() => {
+            panel('💢', title, `${text}<br><b>을지문덕의 작전이 무너졌어요.</b>`, '결말 보기 ▶', () => { close(); renderScene('end_salsu_fail'); });
+            // 이 게임만 다시 해 보기: 설명 화면부터 다시
+            if (window.miniKit) window.miniKit.retry($('.ss-panel button'), () => { close(); window.startMinigame('salsu_game', next); });
+        }, 700);
         mode = 'ending';
     }
 
     function result() {
         sfx('win');
+        const stars = Math.max(1, Math.min(3, lives));   // 병력 ❤ 3개 그대로 ★★★, 2개 ★★, 1개 ★
+        if (window.miniKit) window.miniKit.save('salsu_game', stars);
+        const starHtml = window.miniKit ? window.miniKit.starsHtml(stars, '병력 ❤ 3개 그대로면 ★★★, 2개면 ★★') + '<br>' : '';
         panel('🌊', '살수대첩',
-            `완벽한 거짓 패배 <b>${perfect}</b> / ${FEINTS.length} · ${judge}<br>612년, 을지문덕은 싸울 때마다 일부러 져서 수나라 별동대를 <b>평양성 30리 앞</b>까지 끌어들였어요.<br>지쳐 돌아가던 적이 <b>살수(지금의 청천강)</b>를 반쯤 건넜을 때 뒤에서 쳐서 크게 이겼어요.<br>30만 5천 명 가운데 살아서 돌아간 병사는 <b>2,700명</b>뿐이었어요.`,
+            `${starHtml}완벽한 거짓 패배 <b>${perfect}</b> / ${FEINTS.length} · ${judge}<br>612년, 을지문덕은 싸울 때마다 일부러 져서 수나라 별동대를 <b>평양성 30리 앞</b>까지 끌어들였어요.<br>지쳐 돌아가던 적이 <b>살수(지금의 청천강)</b>를 반쯤 건넜을 때 뒤에서 쳐서 크게 이겼어요.<br>30만 5천 명 가운데 살아서 돌아간 병사는 <b>2,700명</b>뿐이었어요.`,
             '진행하기 ▶', finish);
     }
 

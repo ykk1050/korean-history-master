@@ -186,6 +186,7 @@
         stopLoop();
         mode = 'idle';
         overlay.classList.add('show-panel');
+        if (window.miniKit) window.miniKit.clearRetry($('.sm-panel'));
         $('.sm-panel-pic').innerHTML = pic;
         $('.sm-panel h2').innerHTML = title;
         $('.sm-panel p').innerHTML = text;
@@ -284,6 +285,7 @@
             stage.receivers.forEach(([rx, ry], i) => {
                 if (!delivered[i] && rx === nx && ry === ny) {
                     delivered[i] = true; sfx('paper');
+                    if (window.miniKit) { const cr = canvas.getBoundingClientRect(); window.miniKit.ok([cr.left + sx(rx, ry) + cell / 2, cr.top + sy(rx, ry)]); }
                     pops.push({ x: rx, y: ry, t: 1.2, text: '선언서 전달!' });
                     status();
                     say(`선언서를 건넸어요! (${delivered.filter(Boolean).length} / ${delivered.length})`);
@@ -295,23 +297,46 @@
     function stepEnd(moved) {
         const who = seen(grid, cops, tick, me.x, me.y, moved ? me.px : undefined, moved ? me.py : undefined);
         if (who >= 0) return caught(who);
+        warnNear();
         const doneAll = delivered.every(Boolean);
         if (doneAll && (!stage.goal || (me.x === stage.goal[0] && me.y === stage.goal[1]))) return clear();
         if (left <= 0) return fail(si === 2 ? '오후 2시를 넘기고 말았다' : '시간이 다 되었다',
             si === 2 ? '탑골 공원에 늦게 닿아 선언서를 함께 읽지 못했어요.' : '날이 밝도록 선언서를 다 옮기지 못했어요.');
     }
+    // 순사의 시야 바로 옆까지 다가오면 한 번 소리로 알린다 (시야 안에 들어가면 붙잡히므로 그 한 칸 앞에서)
+    let nearWas = false, nearAt = 0;
+    function warnNear() {
+        const near = cops.some(c => sightOf(grid, copAt(c, tick)).some(([x, y]) => Math.abs(x - me.x) + Math.abs(y - me.y) <= 1));
+        const now = performance.now();
+        if (near && !nearWas && now - nearAt > 1500) { nearAt = now; sfx('creak'); }
+        nearWas = near;
+    }
     function caught(i) {
         caughtBy = i; freeze = 1.1; lives--; caughtTotal++;
         path = []; target = null; auto = null;
-        sfx('crisis'); setTimeout(() => sfx('slam'), 250);
+        if (window.miniKit) window.miniKit.bad($('.sm-box')); else sfx('crisis');
+        setTimeout(() => sfx('slam'), 250);
         shake = fxOn() ? 12 : 0; flash = 1;
         status();
         if (lives <= 0) { mode = 'caught'; setTimeout(() => fail('모두 붙잡히고 말았다', '순사의 눈에 띄어 선언서를 빼앗겼어요.'), 1100); return; }
         say(`<b style="color:#b91c1c">붙잡혔어요!</b> ❤ 하나를 잃고 처음 자리로 돌아가요. 순사가 <b>어느 쪽을 보는지</b> 잘 살펴요.`);
     }
+    // 단계가 끝나면 태극기 색 물결이 화면을 한 번 쓸고 지나간다 (장식이라 효과 끄기를 따른다)
+    let waveTimer = null;
+    function wave() {
+        if (!fxOn() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const w = document.createElement('div');
+        w.className = 'sm-wave';
+        $('.sm-box').appendChild(w);
+        clearTimeout(waveTimer);
+        const gone = () => { w.remove(); };
+        w.addEventListener('animationend', gone);
+        waveTimer = setTimeout(gone, 1200);
+    }
     function clear() {
         mode = 'clear';
         sfx('success');
+        if (si < STAGES.length - 1) wave();
         pops.push({ x: me.x, y: me.y, t: 1.2, text: '도착!' });
         setTimeout(() => {
             if (si < STAGES.length - 1) { si++; stageIntro(); }
@@ -468,17 +493,25 @@
         mode = 'ending';
         status();
         sfx('fail');
-        setTimeout(() => panel(police, title, `${text}<br><b>선언서는 끝내 사람들에게 닿지 못했어요.</b>`, '결말 보기 ▶', () => { close(); renderScene('end_march_fail'); }), 700);
+        setTimeout(() => {
+            panel(police, title, `${text}<br><b>선언서는 끝내 사람들에게 닿지 못했어요.</b>`, '결말 보기 ▶', () => { close(); renderScene('end_march_fail'); });
+            if (window.miniKit) window.miniKit.retry($('.sm-panel button'), () => { close(); window.startMinigame('march_game', next); });
+        }, 700);
     }
     function result() {
         sfx('win');
+        const n = lives >= 3 ? 3 : (lives === 2 ? 2 : 1);
+        if (window.miniKit) window.miniKit.save('march_game', n);
+        const star = window.miniKit ? window.miniKit.starsHtml(n, '❤ 3개 그대로면 ★★★, 2개면 ★★, 1개면 ★') : '';
         panel('<img src="sm_park.webp" alt="탑골 공원">', '대한 독립 만세!',
-            `붙잡힌 횟수 <b>${caughtTotal}</b>번<br>1919년 3월 1일 오후 2시, <b>탑골 공원</b>에서 한 청년이 독립 선언서를 읽자 사람들은 <b>독립 만세</b>를 외치며 거리로 나섰어요. 같은 때 민족 대표들은 <b>태화관</b>에 모여 독립을 선언했지요. 만세 운동은 곧 전국으로 번졌고, 일제는 총칼로 막았지만 우리 민족의 독립 의지는 온 세계에 알려졌어요.`,
+            `${star}붙잡힌 횟수 <b>${caughtTotal}</b>번<br>1919년 3월 1일 오후 2시, <b>탑골 공원</b>에서 한 청년이 독립 선언서를 읽자 사람들은 <b>독립 만세</b>를 외치며 거리로 나섰어요. 같은 때 민족 대표들은 <b>태화관</b>에 모여 독립을 선언했지요. 만세 운동은 곧 전국으로 번졌고, 일제는 총칼로 막았지만 우리 민족의 독립 의지는 온 세계에 알려졌어요.`,
             '진행하기 ▶', finish);
     }
     function close() {
         mode = 'idle';
         stopLoop();
+        clearTimeout(waveTimer);
+        if (overlay) overlay.querySelectorAll('.sm-wave').forEach(w => w.remove());
         if (overlay) overlay.classList.remove('on', 'show-panel');
         lockBodyScroll(false, 'march');
     }

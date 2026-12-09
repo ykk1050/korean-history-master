@@ -31,3 +31,9 @@
 .sm-stop { flex: none; min-width: 112px; min-height: 60px; border-radius: 16px; border: 3px solid #713f12; background: #fef3c7; color: #713f12; font-size: 22px; font-weight: 900; box-shadow: 0 5px 0 #713f12; touch-action: manipulation; }
 .sm-stop:active { transform: translateY(3px); box-shadow: 0 2px 0 #713f12; }
 .sm-panel h2 small { font-size: 0.6em; color: #a16207; }
+
+/* 단계가 끝날 때 지나가는 태극기 색 물결(장식) */
+.sm-box { position: relative; }
+.sm-wave { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: linear-gradient(100deg, transparent 0 30%, #0047a0cc 38%, #ffffffcc 46%, #cd2e3acc 54%, transparent 62% 100%); transform: translateX(-100%); animation: sm-wave 1s ease-in-out forwards; }
+@keyframes sm-wave { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .sm-wave { display: none; } }

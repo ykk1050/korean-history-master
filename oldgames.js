@@ -90,6 +90,7 @@
         const b = old.cloneNode(false);   // 앞 화면의 단추를 두 번 누른 것이 넘어오지 않게
         b.textContent = label;
         old.replaceWith(b);
+        { const r = $('.og-panel .mk-retry'); if (r) r.remove(); }
         b.disabled = true;
         setTimeout(() => { b.disabled = false; }, 350);
         b.addEventListener('click', action);
@@ -119,7 +120,7 @@
     window.gameStarsFor = sceneId => {
         try {
             const sc = gameData[sceneId], all = stars();
-            const ch = (sc.choices || []).find(c => c.minigame && GAMES[c.minigame] && all[c.minigame]);
+            const ch = (sc.choices || []).find(c => c.minigame && all[c.minigame]);
             return ch ? bar(all[ch.minigame]) : '';
         } catch (e) { return ''; }
     };
@@ -139,6 +140,15 @@
                 sfx('fail');
                 if (fx) { fx.flash(); fx.shake(overlay && overlay.querySelector('.og-box')); }
                 panel(g.title, '💢', g.lose, (note ? note + '<br>' : '') + g.why, '결말 보기 ▶', () => leave(g, g.fail));
+                // 이 게임만 다시 해 보기: 게임 화면을 닫고 설명 화면부터 다시 시작한다
+                if (window.miniKit) window.miniKit.retry($('.og-panel button'), () => {
+                    hide();
+                    const bx = document.getElementById(g.box);
+                    bx.style.display = 'none';
+                    if (g.box === 'defense-game-window') bx.classList.add('hidden');
+                    lockBodyScroll(false);
+                    window.startMinigame(id, next);
+                });
             }
         }, 700);
     };

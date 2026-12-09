@@ -27,6 +27,7 @@
         { title: '원고를 숨겨라', pairs: 4, time: 60, memory: true, how: '들키지 않게 원고를 <b>뒤집어</b> 두었어요. 처음 <b>7초</b> 동안 자리를 외운 뒤, 두 장씩 뒤집어 <b>낱말과 뜻</b>을 맞춰요. 여기서는 틀리면 ❤ 대신 <b>시간 3초</b>가 줄어요.' }
     ];
     const PEEK = 7;
+    const TOTAL = ROUNDS.reduce((n, r) => n + r.pairs, 0);   // 모아야 할 원고 전체
 
     let overlay, next, mode = 'idle', ri = 0, lives = LIVES, left = 0, timer = null, last = 0;
     let deck = [], picked = [], found = 0, saved = 0, wrongs = 0, peek = 0, waits = [];
@@ -42,12 +43,13 @@
             <div class="wd-box">
                 <div class="wd-top"><strong>📙 우리말 큰사전</strong><span class="wd-step"></span><span class="wd-time"></span><span class="wd-lives" aria-label="남은 기회"></span></div>
                 <div class="wd-play">
+                    <div class="wd-peek" aria-live="off"></div>
                     <div class="wd-bar"><i></i></div>
                     <div class="wd-field"></div>
                     <div class="wd-bottom">
                         <img class="wd-face" src="wd_face.webp" alt="">
                         <p class="wd-msg" role="status"></p>
-                        <div class="wd-pile" aria-label="모은 원고"><img src="wd_paper.webp" alt=""><b>0</b></div>
+                        <div class="wd-pile" aria-label="모은 원고"><img src="wd_paper.webp" alt=""><b>0</b><span class="wd-fill" aria-hidden="true"><i></i></span></div>
                     </div>
                 </div>
                 <div class="wd-panel"><div class="wd-panel-pic"></div><h2></h2><p></p><button type="button"></button></div>
@@ -59,6 +61,7 @@
         stop();
         mode = 'idle';
         overlay.classList.add('show-panel');
+        if (window.miniKit) window.miniKit.clearRetry($('.wd-panel'));
         $('.wd-panel-pic').innerHTML = pic;
         $('.wd-panel h2').innerHTML = title;
         $('.wd-panel p').innerHTML = text;
@@ -157,10 +160,11 @@
         if (a.dataset.k === c.dataset.k && a.dataset.side !== c.dataset.side) {
             found++; saved++;
             [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('done'); x.disabled = true; });
-            sfx('cardput');
+            if (window.miniKit) window.miniKit.ok(a); else sfx('cardput');
             say(`<b>${WORDS[a.dataset.k][0]}</b>: 원고 한 장 완성!`);
             const pile = $('.wd-pile');
             pile.querySelector('b').textContent = saved;
+            pile.querySelector('.wd-fill i').style.width = `${Math.round(100 * saved / TOTAL)}%`;   // 사전 쪽이 채워진다
             pile.classList.remove('pop'); void pile.offsetWidth; pile.classList.add('pop');
             if (found === ROUNDS[ri].pairs) {
                 mode = 'clear';
@@ -173,7 +177,7 @@
         [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('bad'); });
         const box = $('.wd-box');
         box.classList.remove('hurt'); void box.offsetWidth; box.classList.add('hurt');
-        sfx('crisis');
+        if (window.miniKit) window.miniKit.bad(box); else sfx('crisis');
         if (memory) { left = Math.max(0, left - 3); say('<b class="red">짝이 아니에요!</b> 시간이 3초 줄었어요.'); }
         else {
             lives--;
@@ -188,6 +192,7 @@
         const r = ROUNDS[ri];
         $('.wd-step').textContent = `${ri + 1} / ${ROUNDS.length}단계 · ${found}/${r.pairs}`;
         $('.wd-time').textContent = mode === 'peek' ? `👀 ${Math.ceil(peek)}초` : `⏳ ${Math.ceil(left)}초`;
+        { const pk = $('.wd-peek'); pk.classList.toggle('on', mode === 'peek'); pk.textContent = mode === 'peek' ? `외워요! ${Math.max(1, Math.ceil(peek))}` : ''; }
         $('.wd-lives').textContent = '❤️'.repeat(Math.max(0, lives)) + '🤍'.repeat(LIVES - Math.max(0, lives));
         $('.wd-bar i').style.width = `${100 * Math.max(0, left / r.time)}%`;
         $('.wd-bar').classList.toggle('low', left < r.time * 0.25);
@@ -199,12 +204,18 @@
         mode = 'ending';
         stop();
         sfx('fail');
-        later(() => panel('💢', title, `${text}<br><b>우리말 큰사전은 끝내 나오지 못했어요.</b>`, '결말 보기 ▶', () => { close(); renderScene('end_language_fail'); }), 1000);
+        later(() => {
+            panel('💢', title, `${text}<br><b>우리말 큰사전은 끝내 나오지 못했어요.</b>`, '결말 보기 ▶', () => { close(); renderScene('end_language_fail'); });
+            if (window.miniKit) window.miniKit.retry($('.wd-panel button'), () => { close(); window.startMinigame('dictionary_game', next); });
+        }, 1000);
     }
     function result() {
         sfx('win');
+        const n = lives >= 3 ? 3 : (lives === 2 ? 2 : 1);
+        if (window.miniKit) window.miniKit.save('dictionary_game', n);
+        const star = window.miniKit ? window.miniKit.starsHtml(n, '❤ 3개 이상 남으면 ★★★, 2개면 ★★, 1개면 ★') : '';
         panel('<img src="wd_books.webp" alt="여섯 권의 사전">', '원고를 지켜 냈다!',
-            `모은 원고 <b>${saved}</b>장 · 틀린 횟수 <b>${wrongs}</b>번<br>1942년 일제는 <b>조선어학회 사건</b>을 일으켜 학자들을 잡아 가두고 사전 원고를 증거물로 빼앗았어요. 옥에서 목숨을 잃은 분도 있었지요. 빼앗긴 원고는 광복 뒤인 <b>1945년 9월 서울역 창고</b>에서 되찾았고, <b>1947년</b> 『조선말 큰사전』 첫 권이 나와 <b>1957년</b> 모두 6권으로 완성되었어요.`,
+            `${star}모은 원고 <b>${saved}</b>장 · 틀린 횟수 <b>${wrongs}</b>번<br>1942년 일제는 <b>조선어학회 사건</b>을 일으켜 학자들을 잡아 가두고 사전 원고를 증거물로 빼앗았어요. 옥에서 목숨을 잃은 분도 있었지요. 빼앗긴 원고는 광복 뒤인 <b>1945년 9월 서울역 창고</b>에서 되찾았고, <b>1947년</b> 『조선말 큰사전』 첫 권이 나와 <b>1957년</b> 모두 6권으로 완성되었어요.<br><small>『조선말 큰사전』에는 우리말 <b>16만 4125</b>개 낱말이 실렸어요.</small>`,
             '진행하기 ▶', finish);
     }
     function close() {
@@ -222,6 +233,7 @@
         next = nextScene;
         overlay.classList.add('on');
         $('.wd-pile b').textContent = '0';
+        $('.wd-pile .wd-fill i').style.width = '0%';
         lockBodyScroll(true, 'dictionary');
         intro();
     };

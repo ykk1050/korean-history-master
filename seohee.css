@@ -89,3 +89,13 @@
 #seohee-overlay.show-panel .sh-play, #seohee-overlay.show-panel .sh-round { display: none; }
 #seohee-overlay.show-panel .sh-panel { display: flex; }
 @media (prefers-reduced-motion: reduce) { .sh-stage.shake-big, .sh-stage.shake-hurt { animation: none; } }
+
+/* 기세 줄다리기를 무대 가운데 아래(두 사람 사이)에 크게 보여 준다 */
+.sh-meter { top: auto; bottom: 52px; width: min(580px, 44%); gap: 12px; padding: 10px 20px; font-size: 20px; }
+.sh-bar { height: 26px; }
+.sh-bar::after { content: ''; position: absolute; left: 50%; top: -5px; bottom: -5px; width: 3px; margin-left: -1px; background: #fff; opacity: .8; border-radius: 2px; }
+.sh-knob { width: 42px; height: 42px; margin: -21px 0 0 -21px; z-index: 1; }
+.sh-delta { font-size: 20px; }
+@media (max-width: 900px) { .sh-meter { width: min(600px, 88%); bottom: auto; top: 8px; padding: 6px 16px; font-size: 18px; } .sh-say.son { top: 74px; } }
+.sh-panel-pic .sh-map { display: block; width: min(420px, 70vw); height: auto; max-height: 26vh; }
+.sh-map-note { display: block; margin-top: 4px; font-size: 13px; color: #57534e; }

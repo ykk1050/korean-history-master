@@ -27,8 +27,10 @@
     let phase = 'setup';             // setup | battle | wait | done
     let ships = [], drag = null, picked = null;
     let wave = 0, lives = LIVES, clock = 0, fleet = [], ammo = AMMO, volleys = 0, sunk = 0;
+    let rings = [];                  // 적선이 아군 진에 부딪힌 자리의 충격 고리
     let booms = [], splashes = [], bits = [], wrecks = [], shots = [], pops = [], incoming = [];
     let reload = 0;
+    let lost = 0, lostBase = 0, cine = 0;   // 잃은 ❤ 합계(별 점수), 함대 시작 때의 합계, 학익진 연출 시간
     let freeze = 0, shake = 0, flash = 0, hurt = 0, after = 0, onAfter = null;
     const $ = sel => overlay.querySelector(sel);
     const sfx = name => { if (window.gameSfx) window.gameSfx(name); };
@@ -66,6 +68,7 @@
         $('.ij-panel-pic').textContent = pic;
         $('.ij-panel h2').textContent = title;
         $('.ij-panel p').innerHTML = text;
+        { const r = $('.ij-panel .mk-retry'); if (r) r.remove(); }
         const b = $('.ij-panel button');
         b.textContent = label;
         b.onclick = action;
@@ -86,6 +89,7 @@
 
     function setup() {
         phase = 'setup';
+        cine = 0;
         drag = picked = null;
         clearFx();
         after = 0;
@@ -106,13 +110,15 @@
     }
 
     function clearFx() {
-        booms = []; splashes = []; bits = []; wrecks = []; shots = []; pops = []; incoming = [];
+        booms = []; splashes = []; bits = []; wrecks = []; shots = []; pops = []; incoming = []; rings = [];
         reload = 0;
         freeze = shake = flash = hurt = 0;
     }
 
     function battle() {
         wave = 0;
+        cine = 0;
+        lost = lostBase = 0;
         volleys = sunk = 0;
         overlay.classList.add('battle');
         show();
@@ -122,9 +128,11 @@
     function startWave() {
         phase = 'battle';
         lives = LIVES;
+        lost = lostBase;               // 다시 도전하면 그 함대에서 잃은 ❤는 없던 것으로 친다
         ammo = AMMO;
         clock = 0;
         clearFx();
+        if (wave > 0) sfx('creak');
         fleet = WAVES[wave].ships.map(([dx, dy]) => ({ dx, dy, done: '' }));
         show();
         $('.ij-msg').textContent = wave === 0
@@ -203,13 +211,18 @@
         ship.x = SLOTS[best].x;
         ship.y = SLOTS[best].y;
         picked = null;
-        sfx('select');
+        if (window.miniKit) {
+            const r = canvas.getBoundingClientRect();
+            window.miniKit.ok([r.left + ship.x * W, r.top + ship.y * H]);
+        } else sfx('select');
         status();
         if (ships.every(s => s.slot >= 0)) {
             phase = 'wait';
             sfx('success');
+            sfx('creak');                 // 배가 파도 위에서 삐걱이는 소리
+            cine = 0.001;                 // 학익진이 펼쳐지는 연출(1.8초)
             $('.ij-msg').textContent = '학익진 완성! 적이 다가옵니다…';
-            later(1.2, battle);
+            later(1.8, battle);
         }
     }
 
@@ -299,7 +312,9 @@
 
     function damage() {
         lives--;
-        hurt = 0.35;
+        lost++;
+        if (window.miniKit) window.miniKit.bad(null);     // 붉은 테두리와 소리(흔들림은 아래 바다 그림이 직접 한다)
+        hurt = window.miniKit && fx() ? 0.18 : 0.35;
         if (fx()) shake = Math.max(shake, 0.2);
         status();
         if (lives > 0) return checkWave();
@@ -315,11 +330,14 @@
         phase = 'wait';
         $('.ij-msg').textContent = wave + 1 < WAVES.length ? `${WAVES[wave].name}를 물리쳤어요!` : '적을 모두 물리쳤어요!';
         later(2, () => {
-            if (wave + 1 < WAVES.length) { wave++; startWave(); } else result();
+            if (wave + 1 < WAVES.length) { wave++; lostBase = lost; startWave(); } else result();
         });
     }
 
     function update(dt) {
+        if (cine > 0) cine += dt;
+        rings.forEach(r => { r.t += dt; });
+        rings = rings.filter(r => r.t < 0.45);
         if (after > 0) {
             after -= dt;
             if (after <= 0) { const f = onAfter; onAfter = null; f(); return; }
@@ -335,7 +353,16 @@
                 s.goneX = posX(s);
                 s.goneY = posY(s);
                 s.goneAt = clock;
-                sfx('crisis');
+                // 적선은 아군 진(거북선 앞)에 부딪혀 멈춘다: 충격 고리와 불꽃
+                rings.push({ x: s.goneX, y: s.goneY, t: 0 });
+                if (fx()) {
+                    shake = Math.max(shake, 0.3);
+                    for (let i = 0; i < 10; i++) {
+                        const a = Math.random() * Math.PI * 2, v = 0.15 + Math.random() * 0.25;
+                        bits.push({ x: s.goneX, y: s.goneY, vx: Math.cos(a) * v * 0.6, vy: Math.sin(a) * v - 0.2, r: Math.random() * 6, t: 0, long: 5 + Math.random() * 8, c: ['#fde047', '#f97316', '#fffbeb'][i % 3] });
+                    }
+                }
+                sfx('clash');
                 pop('진이 뚫렸어요!', s.goneX, s.goneY, '#fca5a5');
                 damage();
             });
@@ -497,6 +524,69 @@
         ctx.globalAlpha = 1;
     }
 
+    // 학익진이 펼쳐지는 연출: 가운데 거북선에서 양쪽 날개로 배가 벌어지고, 모든 배의 포탄이 범위 한가운데로 모인다
+    function cineScene(z) {
+        const k = Math.min(1, cine / 1.1), e = 1 - (1 - k) ** 3;
+        const px = s => (ZONE.x + (s.x - ZONE.x) * (0.35 + 0.65 * e)) * W;
+        const py = s => (s.y + (1 - e) * 0.12) * H;
+        zone(z, k >= 1);
+        // 날개 선: 가운데에서 양쪽 끝으로 번지며 빛난다
+        ctx.save();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = 'rgba(253,230,138,.8)';
+        ctx.shadowColor = '#fde047';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        let first = true;
+        SLOTS.forEach((p, i) => {
+            if (e < Math.abs(i - 3) / 3 - 0.05) return;
+            const s = { x: p.x, y: p.y };
+            ctx[first ? 'moveTo' : 'lineTo'](px(s), py(s));
+            first = false;
+        });
+        ctx.stroke();
+        ctx.restore();
+        // 모이는 조준선과 포탄
+        const t2 = (cine - 1.0) / 0.8;
+        if (t2 > 0) {
+            ctx.save();
+            ctx.setLineDash([10, 8]);
+            ctx.lineDashOffset = -cine * 60;
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = `rgba(253,224,71,${Math.min(1, t2 * 1.5)})`;
+            ships.forEach(s => {
+                ctx.beginPath();
+                ctx.moveTo(px(s), py(s) - z * 0.3);
+                ctx.lineTo(ZONE.x * W, ZONE.y * H);
+                ctx.stroke();
+            });
+            ctx.restore();
+            ships.forEach(s => {
+                const p = Math.min(1, t2);
+                ctx.fillStyle = '#18181b';
+                ctx.beginPath();
+                ctx.arc(px(s) + (ZONE.x * W - px(s)) * p, py(s) - z * 0.3 + (ZONE.y * H - (py(s) - z * 0.3)) * p, z * 0.08, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+        ships.forEach(s => ourShip(s, px(s), py(s), z, false));
+        // 글자
+        const a = Math.min(1, cine / 0.3) * Math.min(1, (1.8 - cine) / 0.3);
+        if (a > 0) {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, a);
+            ctx.textAlign = 'center';
+            ctx.lineJoin = 'round';
+            ctx.font = `800 ${Math.max(28, z * 0.8)}px 'Nanum Myeongjo', serif`;
+            ctx.lineWidth = 8;
+            ctx.strokeStyle = '#1c1917';
+            ctx.strokeText('학익진!', W / 2, H * 0.2);
+            ctx.fillStyle = '#fde047';
+            ctx.fillText('학익진!', W / 2, H * 0.2);
+            ctx.restore();
+        }
+    }
+
     function battleScene(z) {
         const live = alive(), ins = inside(), ready = live.length > 0 && ins.length === live.length;
         const ez = z * 0.72;
@@ -508,7 +598,8 @@
             const a = 1 - (clock - s.goneAt) / 0.8;
             if (a <= 0) return;
             ctx.globalAlpha = a;
-            enemyShip(s.goneX * W, (s.goneY + (clock - s.goneAt) * 0.1) * H, ez);
+            const kick = Math.sin((clock - s.goneAt) * 38) * 0.006 * (1 - (clock - s.goneAt) / 0.8);   // 부딪힌 자리에서 떨다 사라진다
+            enemyShip((s.goneX + kick) * W, s.goneY * H, ez);
             ctx.globalAlpha = 1;
         });
         live.forEach(s => {
@@ -528,6 +619,15 @@
             ctx.globalAlpha = 1;
         });
         shots.forEach(s => drawShot(s, z));
+        rings.forEach(r => {
+            ctx.globalAlpha = 1 - r.t / 0.45;
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(r.x * W, r.y * H, z * (0.3 + r.t * 1.6), 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+        });
         splashes.forEach(b => anim(SPLASH, b.t, b.x * W, b.y * H + z * 0.3, z / 62));
         booms.forEach(b => anim(BOOM, b.t, b.x * W, b.y * H + z * 0.35, (z / 72) * b.size));
         bits.forEach(p => {
@@ -577,7 +677,11 @@
         }
         const z = size();
 
-        if (phase === 'setup' || (phase === 'wait' && !overlay.classList.contains('battle'))) {
+        if (cine > 0 && phase === 'wait' && !overlay.classList.contains('battle')) {
+            ctx.fillStyle = '#00000033';
+            ctx.fillRect(0, (TRAY_Y - 0.09) * H, W, H);
+            cineScene(z);
+        } else if (phase === 'setup' || (phase === 'wait' && !overlay.classList.contains('battle'))) {
             // 학익진 모양 안내선과 자리
             ctx.setLineDash([8, 8]);
             ctx.strokeStyle = '#fde68a';
@@ -623,8 +727,12 @@
 
     function result() {
         sfx('win');
+        // 별: 세 함대를 물리치는 동안 잃은 ❤ 합계가 1개 이하면 ★★★, 4개 이하면 ★★, 그 밖에는 ★
+        const stars = lost <= 1 ? 3 : (lost <= 4 ? 2 : 1);
+        if (window.miniKit) window.miniKit.save('imjin_game', stars);
+        const starHtml = window.miniKit ? window.miniKit.starsHtml(stars, '잃은 ❤ 합계가 1개 이하면 ★★★, 4개 이하면 ★★') + '<br>' : '';
         panel('🏆', '한산도 대첩 승리!',
-            `적선 <b>${sunk}</b>척 격침 · 한 번에 전멸시킨 함대 <b>${volleys}</b> / ${WAVES.length}<br>학이 날개를 펼치듯 적을 <b>에워싸고</b> 총통을 쏘아 크게 이겼어요(1592년).<br>바닷길을 지켜 낸 덕분에 일본군은 서해로 <b>식량과 무기를 나르기 어려워졌어요.</b>`,
+            starHtml + `적선 <b>${sunk}</b>척 격침 · 한 번에 전멸시킨 함대 <b>${volleys}</b> / ${WAVES.length}<br>학이 날개를 펼치듯 적을 <b>에워싸고</b> 총통을 쏘아 크게 이겼어요(1592년).<br>바닷길을 지켜 낸 덕분에 일본군은 서해로 <b>식량과 무기를 나르기 어려워졌어요.</b>`,
             '진행하기 ▶', finish);
     }
 
@@ -632,6 +740,7 @@
         stopLoop();
         if (overlay) overlay.classList.remove('on', 'show-panel', 'battle');
         phase = 'done';
+        cine = 0;
         lockBodyScroll(false, 'imjin');
     }
     function finish() {

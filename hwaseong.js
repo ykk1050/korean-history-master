@@ -1,6 +1,7 @@
 // 수원 화성 미니게임: 거중기에 움직도르래를 알맞게 걸고, 물레를 돌려 돌을 들어 올린 뒤, 성벽 빈자리에 맞춰 내려놓는다.
 // 움직도르래 하나마다 돌을 받치는 줄이 2가닥 늘어 당기는 힘이 줄지만, 그만큼 줄을 더 감아야 해서 느려진다.
-// 내용 근거: 한국민족문화대백과사전 「거중기」「수원 화성」「화성성역의궤」, 송성수 「다산 정약용은 기술을 사랑한 융합의 대가」
+// 내용 근거: 한국민족문화대백과사전 「거중기」「수원 화성」「화성성역의궤」, 송성수 「다산 정약용은 기술을 사랑한 융합의 대가」,
+// 한국어 위키백과 「거중기」「화성성역의궤」「수원 화성」(1794 착공·1796 완공, 원래 10년 예정, 거중기 설계도가 화성성역의궤에 실림)
 (() => {
     const LIVES = 3;
     const POWER = 200;               // 일꾼 둘이 물레를 미는 힘(근)
@@ -27,6 +28,12 @@
     const $ = sel => overlay.querySelector(sel);
     const sfx = name => { if (window.gameSfx) window.gameSfx(name); };
     const fxOn = () => !window.gameFxOn || window.gameFxOn();
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // 줄이 끊어지거나 시간이 다 됐을 때: 붉은 테두리·흔들림·소리 (효과 스위치를 따른다)
+    const bad = () => { if (window.miniKit) window.miniKit.bad(overlay.querySelector('.hs-box')); else sfx('crisis'); };
+    // 돌이 딱 맞게 앉았을 때 금빛 조각 (소리는 이미 slam이 난다)
+    const burst = (x, y) => { const g = window.gameFx; if (g && canvas) { const r = canvas.getBoundingClientRect(); g.burst(r.left + x * W, r.top + (FH - H) + y * H, { n: 8, dist: 44, color: ['#facc15', '#fff7d6'] }); } };
+    let ropeWarn = false;     // 줄이 끊어지기 직전
 
     function build() {
         overlay = document.createElement('div');
@@ -68,6 +75,7 @@
         $('.hs-panel h2').textContent = title;
         $('.hs-panel p').innerHTML = text;
         const b = $('.hs-panel button');
+        if (window.miniKit) window.miniKit.clearRetry($('.hs-panel'));
         b.textContent = label;
         b.onclick = action;
     }
@@ -113,6 +121,7 @@
         pul = Math.max(0, Math.min(MAXP, n));
         overlay.dataset.pulleys = pul;
         $('.hs-count').innerHTML = `움직도르래 <b>${pul}</b><small>줄 ${pul * 2}가닥</small>`;
+        if (pul && perRope() > POWER) say(`줄 ${pul * 2}가닥이면 한 가닥에 <b>${Math.round(perRope())}근</b>. 일꾼 힘(${POWER}근)보다 무거워서 <b>줄이 끊어져요!</b> 도르래를 더 걸어요.`);
         $('.hs-minus').disabled = pul <= 0;
         $('.hs-plus').disabled = pul >= MAXP;
         sfx('select');
@@ -133,7 +142,7 @@
     function snap() {
         lives--;
         holding = false;
-        sfx('crisis');
+        bad();
         sfx('impact');
         hurt = 1;
         if (fxOn()) { shake = 12; freeze = 0.08; }
@@ -150,7 +159,7 @@
     function timeUp() {
         lives--;
         holding = false;
-        sfx('crisis');
+        bad();
         hurt = 0.8;
         pop('해가 졌다! 공사 지연', 0.5, 0.3, '#fca5a5', 1.3);
         status();
@@ -189,6 +198,7 @@
         fxs.push({ a: DUST, t: 0, x, y: wallTopY() / H + blockH() / H, k: 1 });
         if (drop.good) fxs.push({ a: CRIT, t: 0, x, y: wallTopY() / H + blockH() / H * 0.5, k: 0.4 });
         if (fxOn()) { shake = 10; freeze = 0.07; flash = drop.good ? 0.35 : 0; }
+        if (drop.good) burst(x, wallTopY() / H + blockH() / H * 0.5);
         pop(drop.good ? '딱 맞았다!' : '쌓았다!', x, 0.3, '#fde047', drop.good ? 1.4 : 1);
         say(`성돌 ${idx + 1}개를 쌓았어요!`);
         mode = 'back';
@@ -301,9 +311,11 @@
         ctx.strokeStyle = '#3b2412'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
     }
     function rope(x1, y1, x2, y2) {
-        ctx.strokeStyle = '#3f2a14'; ctx.lineWidth = 3;
+        // 끊어지기 직전에는 줄이 붉게 깜빡인다 (효과 스위치와 무관. 움직임 줄이기에서는 깜빡임 없이 붉게 고정)
+        const hot = ropeWarn && (calm.matches || Math.floor(clock * 8) % 2 === 0);
+        ctx.strokeStyle = hot ? '#b91c1c' : '#3f2a14'; ctx.lineWidth = hot ? 5 : 3;
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-        ctx.strokeStyle = '#c9a26b'; ctx.lineWidth = 1;
+        ctx.strokeStyle = hot ? '#fecaca' : '#c9a26b'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     }
 
@@ -333,6 +345,7 @@
     }
 
     function drawCrane() {
+        ropeWarn = mode === 'lift' && holding && pul > 0 && perRope() > POWER && strain > 0.4;
         const top = BEAM * H, legH = GROUND * H - top;
         const fw = legH * 109 / 149;
         img(ART.frame, 0.2 * W, GROUND * H, fw, legH, false);
@@ -395,6 +408,15 @@
         ctx.fillStyle = 'rgba(28, 25, 23, 0.75)'; ctx.fillRect(bx - 6, by - 6, bw2, 40);
         ctx.fillStyle = '#fff';
         ctx.fillText(`돌 ${s.w}근 · 일꾼 힘 ${POWER}근 · 줄 ${pul * 2}가닥`, bx, by + 6);
+        // 줄 한 가닥이 드는 무게: 초록(여유) → 노랑(아슬아슬) → 빨강(끊어져요). 흰 선이 일꾼 힘.
+        const r = pul ? perRope() / POWER : 0, ty = by + 40, tw = bw2 - 12;
+        const hot = ropeWarn && (calm.matches || Math.floor(clock * 8) % 2 === 0);
+        ctx.fillStyle = hot ? 'rgba(127, 29, 29, 0.92)' : 'rgba(28, 25, 23, 0.75)'; ctx.fillRect(bx - 6, ty, bw2, 38);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(!pul ? '줄의 힘: 움직도르래를 걸어요' : r > 1 ? `⚠ 줄 한 가닥 ${Math.round(perRope())}근: ${ropeWarn ? '끊어져요!' : '너무 무거워요'}` : `줄 한 가닥 ${Math.round(perRope())}근: ${r > 0.75 ? '아슬아슬' : '여유 있어요'}`, bx, ty + 4);
+        ctx.fillStyle = '#57534e'; ctx.fillRect(bx, ty + 26, tw, 8);
+        if (pul) { ctx.fillStyle = r > 1 ? '#ef4444' : r > 0.75 ? '#f59e0b' : '#22c55e'; ctx.fillRect(bx, ty + 26, tw * Math.min(1, r / 1.5), 8); }
+        ctx.fillStyle = '#fff'; ctx.fillRect(bx + tw / 1.5 - 1, ty + 22, 3, 16);
     }
 
     function draw() {
@@ -455,13 +477,20 @@
         mode = 'ending';
         holding = false;
         sfx('fail');
-        setTimeout(() => panel('💢', title, `${text}<br><b>화성 공사가 멈추었어요.</b>`, '결말 보기 ▶', () => { close(); renderScene('end_hwaseong_fail'); }), 900);
+        setTimeout(() => {
+            panel('💢', title, `${text}<br><b>화성 공사가 멈추었어요.</b>`, '결말 보기 ▶', () => { close(); renderScene('end_hwaseong_fail'); });
+            // 이 게임만 다시 해 보기: 설명 화면부터 다시
+            if (window.miniKit) window.miniKit.retry($('.hs-panel button'), () => { close(); window.startMinigame('hwaseong_game', next); });
+        }, 900);
     }
 
     function result() {
         sfx('win');
+        const stars = Math.max(1, Math.min(3, lives));   // 기회 ❤ 3개 그대로 ★★★, 2개 ★★, 1개 ★
+        if (window.miniKit) window.miniKit.save('hwaseong_game', stars);
+        const starHtml = window.miniKit ? window.miniKit.starsHtml(stars, '기회 ❤ 3개 그대로면 ★★★, 2개면 ★★') + '<br>' : '';
         panel('🏯', '화성 성벽을 쌓았다',
-            `처음부터 알맞게 건 도르래 <b>${firstTry}</b> / ${STONES.length} · 딱 맞게 놓은 돌 <b>${exact}</b> / ${STONES.length}<br>거중기는 위에 <b>고정도르래</b>, 아래에 <b>움직도르래</b>를 여러 개 달아 줄로 이었어요. 돌을 받치는 줄이 많을수록 적은 힘으로 무거운 돌을 들 수 있어요.<br>화성은 1794년 1월에 공사를 시작해 <b>2년 반 만인 1796년</b>에 완성되었어요.`,
+            `${starHtml}처음부터 알맞게 건 도르래 <b>${firstTry}</b> / ${STONES.length} · 딱 맞게 놓은 돌 <b>${exact}</b> / ${STONES.length}<br>거중기는 위에 <b>고정도르래</b>, 아래에 <b>움직도르래</b>를 여러 개 달아 줄로 이었어요. 돌을 받치는 줄이 많을수록 적은 힘으로 무거운 돌을 들 수 있어요.<br>정약용이 만든 거중기의 설계도는 공사 기록인 『화성성역의궤』에 실려 있어요. 화성은 원래 <b>10년쯤</b> 걸릴 것으로 계획했지만, <b>1794년</b>에 쌓기 시작해 <b>1796년</b>에 완성되었어요. 3년이 채 안 걸렸지요.`,
             '진행하기 ▶', finish);
     }
 

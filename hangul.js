@@ -58,6 +58,7 @@
         $('.hg-panel-pic').textContent = pic;
         $('.hg-panel h2').textContent = title;
         $('.hg-panel p').innerHTML = text;
+        { const r = $('.hg-panel .mk-retry'); if (r) r.remove(); }
         const b = $('.hg-panel button');
         b.textContent = label;
         b.onclick = action;
@@ -183,7 +184,7 @@
         if (tile.textContent !== slot.dataset.need) {
             lives--;
             status();
-            sfx('crisis');
+            if (window.miniKit) window.miniKit.bad($('.hg-paper')); else sfx('crisis');
             slot.classList.remove('wrong');
             void slot.offsetWidth;
             slot.classList.add('wrong');
@@ -199,7 +200,7 @@
         }
         slot.classList.add('done');
         slot.querySelector('span').textContent = tile.textContent;
-        sfx('select');
+        if (window.miniKit) window.miniKit.ok(slot); else sfx('select');
         if (overlay.querySelectorAll('.hg-slot.done').length < q.parts.length) return;
 
         locked = true;
@@ -220,8 +221,12 @@
 
     function result() {
         sfx('win');
+        // 별: ❤ 5개 중 4개 이상 남으면 ★★★, 2개 이상이면 ★★, 그 밖에는 ★
+        const stars = lives >= 4 ? 3 : (lives >= 2 ? 2 : 1);
+        if (window.miniKit) window.miniKit.save('hangul_game', stars);
+        const starHtml = window.miniKit ? window.miniKit.starsHtml(stars, '❤ 4개 이상 남으면 ★★★, 2개 이상이면 ★★') + '<br>' : '';
         panel('👑', '백성을 위해 만든 글자',
-            '세종대왕은 <b>1443년</b> 스물여덟 글자의 훈민정음을 만들고,<br><b>1446년</b> 세상에 널리 알렸어요(반포).<br>‘훈민정음’은 <b>백성을 가르치는 바른 소리</b>라는 뜻이에요.',
+            starHtml + '세종대왕은 <b>1443년</b> 스물여덟 글자의 훈민정음을 만들고,<br><b>1446년</b> 세상에 널리 알렸어요(반포).<br>‘훈민정음’은 <b>백성을 가르치는 바른 소리</b>라는 뜻이에요.',
             '진행하기 ▶', finish);
     }
 
