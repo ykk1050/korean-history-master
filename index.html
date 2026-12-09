@@ -708,17 +708,18 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="extras.css?v=0.062">
-    <link rel="stylesheet" href="oldgames.css?v=0.062">
-    <link rel="stylesheet" href="hangul.css?v=0.062">
-    <link rel="stylesheet" href="imjin.css?v=0.062">
-    <link rel="stylesheet" href="seohee.css?v=0.062">
-    <link rel="stylesheet" href="salsu.css?v=0.062">
-    <link rel="stylesheet" href="hwaseong.css?v=0.062">
-    <link rel="stylesheet" href="daedong.css?v=0.062">
-    <link rel="stylesheet" href="march.css?v=0.062">
-    <link rel="stylesheet" href="dictionary.css?v=0.062">
-    <link rel="stylesheet" href="design.css?v=0.062">
+    <link rel="stylesheet" href="extras.css?v=0.063">
+    <link rel="stylesheet" href="oldgames.css?v=0.063">
+    <link rel="stylesheet" href="hangul.css?v=0.063">
+    <link rel="stylesheet" href="imjin.css?v=0.063">
+    <link rel="stylesheet" href="seohee.css?v=0.063">
+    <link rel="stylesheet" href="salsu.css?v=0.063">
+    <link rel="stylesheet" href="hwaseong.css?v=0.063">
+    <link rel="stylesheet" href="daedong.css?v=0.063">
+    <link rel="stylesheet" href="march.css?v=0.063">
+    <link rel="stylesheet" href="dictionary.css?v=0.063">
+    <link rel="stylesheet" href="design.css?v=0.063">
+    <link rel="stylesheet" href="fx.css?v=0.063">
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen p-2 md:p-4 gap-4">
     <!-- 웅녀 미니게임 오버레이 -->
@@ -1063,7 +1064,7 @@
         역사의 선택: 광복을 향해서 · <span id="app-credit"></span> · <a href="credits.html" target="_blank" rel="noopener" class="underline inline-block py-3 px-2">출처와 라이선스</a>
 
     <script>
-        const VERSION = '0.062';
+        const VERSION = '0.063';
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('app-credit').textContent = `Created by gamtudyssam using AI · ${VERSION}`;
         });
@@ -3244,6 +3245,9 @@
         let mgActive = false;
         const BEAR_TIME = 60, BEAR_LIVES = 4;   // 이야기 모드
         let mgNextScene = "";
+        // 효과(fx.js)가 없거나 꺼져 있어도 게임이 멈추지 않게 감싼다
+        const FX = (name, ...args) => { try { if (window.gameFx) window.gameFx[name](...args); } catch (e) {} };
+        const fxCenter = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
         
         // --- 주몽 강 건너기 미니게임 변수 ---
         let rgInterval;
@@ -3467,11 +3471,15 @@
             shootArrow(mongol);
             mongol.hp--;
             mongol.element.lastChild.textContent = mongol.hp;
+            const [fxx, fxy] = fxCenter(mongol.element);
             if (mongol.hp <= 0) {
+                FX('burst', fxx, fxy, { n: 9, dist: 54, color: ['#d6d3d1', '#a8a29e', '#fde68a'] });
+                FX('sound', 'impact');
                 defenseScore++;
                 updateDefenseUI();
                 removeMongol(defenseMongols.indexOf(mongol));
             } else {
+                FX('burst', fxx, fxy, { n: 5, dist: 30, size: 6, color: '#fbbf24' });
                 const img = mongol.element.firstChild;
                 img.style.filter = 'brightness(0.5)';
                 setTimeout(() => img.style.filter = '', 150);
@@ -3485,6 +3493,7 @@
             const castle = document.getElementById('defense-castle');
             castle.style.opacity = '0.75';
             setTimeout(() => castle.style.opacity = '1', 200);
+            if (amount >= 1) FX('shake', castle);
             if (defenseCastleHP <= 0) endDefenseGame();
         }
 
@@ -3727,7 +3736,8 @@
                     if (++factionBreak >= FACTION_BREAK) {
                         factionBreak = 0;
                         factionLives--;
-                        window.gameSfx && window.gameSfx('crisis');
+                        FX('flash');
+                        FX('sound', 'crisis');
                     }
                 }
                 // 균형 깨짐 (아케이드에서만 3초 카운트다운)
@@ -4273,6 +4283,9 @@
         function loseHeungLife() {
             hgLives--;
             updateHeungHearts();
+            FX('flash');
+            FX('shake', document.getElementById('heung-game-area'));
+            FX('sound', 'crisis');
             // 선 제거 (미완성)
             for (let r = 0; r < HG_ROWS; r++) {
                 for (let c = 0; c < HG_COLS; c++) {
@@ -4533,7 +4546,8 @@
         function loseAhnLife(message) {
             ahnLives--;
             updateAhnHearts();
-            window.gameSfx && window.gameSfx('crisis');
+            FX('sound', 'crisis');
+            FX('flash');
             if (ahnLives <= 0) finishAhnGame();
             else showToast(message);
         }
@@ -4560,6 +4574,10 @@
                 target.el.style.opacity = '0.15';
                 setTimeout(() => target.el.remove(), 120);
                 ahnCurrent++;
+                const [hx, hy] = fxCenter(document.getElementById('ahn-hitline'));
+                FX('burst', hx, hy, { n: 10, dist: 60, color: ['#facc15', '#fff7d6'] });
+                if (!arcadeMode) FX('pop', hx, hy - 30, '명중!');
+                FX('sound', 'impact');
                 
                 // 아케이드 모드에서는 라이트 대신 점수 팝업 등으로 대체하면 좋겠지만
                 // 일단 라이트는 3개뿐이므로 반복 점등
@@ -4810,6 +4828,7 @@
                 jumongRow = nextRow;
                 jumongCol = nextCol;
                 updateJumongPos();
+                { const [jx, jy] = fxCenter(document.getElementById('jumong-char')); FX('ripple', jx, jy + 20, '#7dd3fc'); FX('sound', 'select'); }
 
                 // 이동 후 게임 오버 체크
                 setTimeout(() => checkGameOver(), 100);
@@ -4953,6 +4972,7 @@
         function resetJumong() {
             // 효과: 깜빡임 + 위치 초기화
             const jumongChar = document.getElementById('jumong-char');
+            { const [jx, jy] = fxCenter(jumongChar); FX('burst', jx, jy, { n: 10, dist: 50, color: ['#bae6fd', '#ffffff', '#38bdf8'] }); FX('sound', 'impact'); }
             jumongChar.style.transition = 'none';
             jumongChar.style.opacity = '0';
             
@@ -5015,6 +5035,8 @@
                 const change = itemData.type === 'good' ? 4 : -4;
                 updateScore(change);
                 showScorePopup(e.clientX, e.clientY, change);
+                FX('burst', e.clientX, e.clientY, { n: 8, color: change > 0 ? ['#4ade80', '#fde68a'] : ['#ef4444', '#fca5a5'] });
+                FX('sound', change > 0 ? 'select' : 'crisis');
                 img.remove();
             };
 
@@ -5412,15 +5434,16 @@
             overlay.classList.remove('hidden');
         }
     </script>
-    <script src="extras.js?v=0.062"></script>
-    <script src="oldgames.js?v=0.062"></script>
-    <script src="hangul.js?v=0.062"></script>
-    <script src="imjin.js?v=0.062"></script>
-    <script src="seohee.js?v=0.062"></script>
-    <script src="salsu.js?v=0.062"></script>
-    <script src="hwaseong.js?v=0.062"></script>
-    <script src="daedong.js?v=0.062"></script>
-    <script src="march.js?v=0.062"></script>
-    <script src="dictionary.js?v=0.062"></script>
+    <script src="extras.js?v=0.063"></script>
+    <script src="oldgames.js?v=0.063"></script>
+    <script src="fx.js?v=0.063"></script>
+    <script src="hangul.js?v=0.063"></script>
+    <script src="imjin.js?v=0.063"></script>
+    <script src="seohee.js?v=0.063"></script>
+    <script src="salsu.js?v=0.063"></script>
+    <script src="hwaseong.js?v=0.063"></script>
+    <script src="daedong.js?v=0.063"></script>
+    <script src="march.js?v=0.063"></script>
+    <script src="dictionary.js?v=0.063"></script>
 </body>
 </html>

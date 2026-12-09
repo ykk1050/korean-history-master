@@ -1,0 +1,38 @@
+/* 터치·장면·미니게임 효과. 모두 transform/opacity(또는 translate/scale 속성)만 움직인다. */
+.fx { position: fixed; z-index: 20500; pointer-events: none; display: block; margin: 0; padding: 0; font-style: normal; will-change: transform, opacity; }
+.fx-ring { width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 3px solid var(--c); animation: fx-ring 0.55s ease-out forwards; }
+@keyframes fx-ring { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(4.2); opacity: 0; } }
+.fx-dot { width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; background: var(--c); animation: fx-dot 0.62s cubic-bezier(0.1, 0.7, 0.3, 1) forwards; }
+@keyframes fx-dot { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; } }
+.fx-pop { transform: translate(-50%, -50%); color: var(--c); font: 800 26px 'Nanum Myeongjo', serif; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); white-space: nowrap; animation: fx-pop 0.9s ease-out forwards; }
+@keyframes fx-pop { 0% { transform: translate(-50%, -30%) scale(0.5); opacity: 0; } 20% { transform: translate(-50%, -70%) scale(1.15); opacity: 1; } 100% { transform: translate(-50%, -190%) scale(1); opacity: 0; } }
+.fx-flash { inset: 0; box-shadow: inset 0 0 0 0 transparent, inset 0 0 90px 24px var(--c); animation: fx-flash 0.5s ease-out forwards; }
+@keyframes fx-flash { from { opacity: 1; } to { opacity: 0; } }
+.fx-conf { width: var(--w); height: calc(var(--w) * 1.6); background: var(--c); border-radius: 2px; animation: fx-conf var(--t) ease-in forwards; }
+@keyframes fx-conf { from { transform: translate(0, 0) rotate(0); opacity: 1; } 85% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+.fx-shake { animation: fx-shake 0.34s ease-in-out; }
+@keyframes fx-shake { 0%, 100% { translate: 0 0; } 20% { translate: -7px 2px; } 45% { translate: 6px -2px; } 70% { translate: -3px 1px; } }
+
+/* 장면이 바뀔 때: 그림이 살짝 떠오르고 선택지가 차례로 나타난다(전체 약 0.25초) */
+html:not(.fx-off) .fx-enter #scene-icon { animation: fx-art 0.42s ease-out backwards; }
+@keyframes fx-art { from { opacity: 0; scale: 0.94; translate: 0 8px; } to { opacity: 1; scale: 1; translate: 0 0; } }
+html:not(.fx-off) .fx-enter #scene-desc { animation: fx-rise 0.3s ease-out backwards; }
+html:not(.fx-off) .fx-enter #choices > button { animation: fx-rise 0.24s ease-out backwards; }
+html:not(.fx-off) .fx-enter #choices > button:nth-child(2) { animation-delay: 0.04s; }
+html:not(.fx-off) .fx-enter #choices > button:nth-child(3) { animation-delay: 0.08s; }
+html:not(.fx-off) .fx-enter #choices > button:nth-child(n+4) { animation-delay: 0.12s; }
+@keyframes fx-rise { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+
+/* 안내 창·결과 창이 열릴 때 */
+html:not(.fx-off) #og-overlay.on .og-box, html:not(.fx-off) #dictionary-overlay.show-panel .wd-panel,
+html:not(.fx-off) #choice-result-overlay:not(.hidden) > div { animation: fx-box 0.28s ease-out backwards; }
+@keyframes fx-box { from { opacity: 0; scale: 0.92; } to { opacity: 1; scale: 1; } }
+
+/* 누른 선택지가 잠깐 밝아진다 */
+#choices > button:active { background: #fff1c9; }
+
+@media (prefers-reduced-motion: reduce) {
+    .fx { display: none; }
+    .fx-enter * { animation: none !important; }
+}
+html.fx-off .fx { display: none; }

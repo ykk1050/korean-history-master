@@ -103,12 +103,15 @@
         const g = GAMES[id];
         clearTimeout(timer);
         timer = setTimeout(() => {
+            const fx = window.gameFx;
             if (success) {
                 sfx('win');
+                if (fx) { fx.flash('rgba(250, 204, 21, .45)'); if (id === 'bear_game' || id === 'river_game') fx.confetti(26); }
                 panel(g.title, g.pic, g.win, (note ? note + '<br>' : '') + g.after, '진행하기 ▶', () => leave(g, next));
             } else {
                 // 실패하면 다시 하지 않고 BAD END로 간다
                 sfx('fail');
+                if (fx) { fx.flash(); fx.shake(overlay && overlay.querySelector('.og-box')); }
                 panel(g.title, '💢', g.lose, (note ? note + '<br>' : '') + g.why, '결말 보기 ▶', () => leave(g, g.fail));
             }
         }, 700);
