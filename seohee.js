@@ -86,7 +86,7 @@
                             <span class="sh-side g">고려</span>
                         </div>
                         <img class="sh-p sh-son" src="sh_sosonnyeong.webp" alt="소손녕">
-                        <img class="sh-p sh-seo" src="sh_seohee.webp" alt="서희">
+                        <img class="sh-p sh-seo" src="sh_seohee.webp?v=0.070" alt="서희">
                         <span class="sh-name son">소손녕</span><span class="sh-name seo">서희</span>
                         <div class="sh-say son"><p></p><em></em><div class="sh-timer"><span>향</span><i></i></div></div>
                         <div class="sh-say seo"><p></p></div>
@@ -125,6 +125,7 @@
         fast = 0;
         slips = 0;
         overlay.classList.remove('show-panel');
+        clearFx();
         meter();
         ask();
     }
@@ -293,6 +294,13 @@
     }
 
     // pixelfx 그림 띠를 한 칸씩 넘겨 보여 준다
+    // 지난 판의 글자·흔들림 표시를 지운다 (남아 있으면 화면이 다시 열릴 때 애니메이션이 또 재생된다)
+    function clearFx() {
+        $('.sh-stamp').classList.remove('on');
+        $('.sh-stamp').textContent = '';
+        overlay.querySelectorAll('.shake-big, .shake-hurt').forEach(el => el.classList.remove('shake-big', 'shake-hurt'));
+        overlay.querySelectorAll('.sh-sprite').forEach(el => el.style.display = 'none');
+    }
     function sprite(el, src, cols, n, fps) {
         const t0 = performance.now();
         el.style.backgroundImage = `url(${src})`;
@@ -393,7 +401,7 @@
         stopTimer();
         clearTimeout(wait);
         clearInterval(typing);
-        if (overlay) overlay.classList.remove('on', 'show-panel');
+        if (overlay) { overlay.classList.remove('on', 'show-panel'); clearFx(); }
         lockBodyScroll(false, 'seohee');
     }
     function fall() {                  // 실패하면 미니게임을 다시 하지 않고 실제 결말로 간다

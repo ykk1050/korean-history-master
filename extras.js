@@ -57,9 +57,11 @@
     let introHold = false;   // 인트로 영상이 나오는 동안에는 게임 음악을 틀지 않는다
     window.gameMusicHold = on => { introHold = on; if (!on) syncTrack(); };
     window.gameSoundOn = () => soundOn;
+    let miniTrack = null;   // 미니게임 곡(minimusic.js). 있으면 장면 곡보다 먼저
+    window.gameMusicMini = name => { if (name === miniTrack) return; miniTrack = name; syncTrack(); };
     function syncTrack() {
         if (!ac) return;
-        const want = introHold ? null : wantTrack;
+        const want = introHold ? null : (miniTrack || wantTrack);
         if (want && !trackBuf[want] && !trackLoading[want]) {
             const name = want;
             trackLoading[name] = true;
@@ -70,6 +72,7 @@
                 .catch(() => {})
                 .then(() => { trackLoading[name] = false; syncTrack(); });
         }
+        if (want && trackLoading[want]) return;   // 새 곡을 불러오는 동안은 지금 곡을 이어서 튼다
         const next = want && trackBuf[want] ? want : null;
         if (next === curTrack) return;
         if (trackSrc) {
@@ -397,7 +400,7 @@
         // 앞 사건을 지나 다음 사건에 닿으면 앞 사건 카드를 얻는다 (처음으로 돌아가기·책갈피 건너뛰기는 제외)
         if (id === 'start') lastHistory = null;
         else if ((isHistory || finished) && lastHistory && lastHistory !== id
-                 && !(lastHistory === 'start' && id === CHECKPOINT_SCENE)
+                 && !(lastHistory === 'start' && runUsedCheckpoint)
                  && data.progress >= gameData[lastHistory].progress) collect(lastHistory);
         if (isHistory) lastHistory = id;
 

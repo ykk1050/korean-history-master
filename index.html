@@ -327,7 +327,7 @@
             inset: 0;
             width: 100vw;
             height: 100dvh;
-            background: rgba(0,0,0,0.9);
+            background: #000;
             z-index: 500;
             touch-action: none;
         }
@@ -338,8 +338,13 @@
             overflow: hidden;
         }
         #heung-game-area {
+            /* 이동 격자(64×36)의 가운데 정사각형이 척화비 그림과 어느 화면에서나 똑같이 겹치도록 16:9로 고정 */
             position: absolute;
-            inset: 0;
+            top: 50%;
+            left: 50%;
+            height: min(100vw, 100%);
+            aspect-ratio: 16 / 9;
+            transform: translate(-50%, -50%);
             background-image: url('Monument.webp');
             background-size: contain; /* 원본 비율 유지, 잘림 방지 */
             background-repeat: no-repeat;
@@ -403,6 +408,13 @@
             width: 0%;
             background: linear-gradient(90deg, #fbbf24, #22d3ee, #34d399);
             transition: width 0.2s;
+        }
+        @media (orientation: portrait) { .heung-hud { width: 99vw !important; } }
+        /* 가로 화면: 안내 글과 방향 단추가 놀이판(화면 높이만 한 정사각형)을 가리지 않게 */
+        @media (orientation: landscape) { .heung-hud { width: max(120px, calc(50vw - 50vh - 1vw)) !important; } }
+        @media (orientation: landscape) and (max-aspect-ratio: 8/5) {
+            .heung-virtual-controls { grid-template-columns: repeat(3, 52px) !important; grid-template-rows: repeat(2, 52px) !important; gap: 4px !important; right: 6px !important; }
+            .heung-vbtn { width: 52px !important; height: 52px !important; }
         }
         .heung-virtual-controls {
             position: absolute;
@@ -740,20 +752,20 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="extras.css?v=0.069">
-    <link rel="stylesheet" href="intro.css?v=0.069">
-    <link rel="stylesheet" href="oldgames.css?v=0.069">
-    <link rel="stylesheet" href="minikit.css?v=0.069">
-    <link rel="stylesheet" href="hangul.css?v=0.069">
-    <link rel="stylesheet" href="imjin.css?v=0.069">
-    <link rel="stylesheet" href="seohee.css?v=0.069">
-    <link rel="stylesheet" href="salsu.css?v=0.069">
-    <link rel="stylesheet" href="hwaseong.css?v=0.069">
-    <link rel="stylesheet" href="daedong.css?v=0.069">
-    <link rel="stylesheet" href="march.css?v=0.069">
-    <link rel="stylesheet" href="dictionary.css?v=0.069">
-    <link rel="stylesheet" href="design.css?v=0.069">
-    <link rel="stylesheet" href="fx.css?v=0.069">
+    <link rel="stylesheet" href="extras.css?v=0.070">
+    <link rel="stylesheet" href="intro.css?v=0.070">
+    <link rel="stylesheet" href="oldgames.css?v=0.070">
+    <link rel="stylesheet" href="minikit.css?v=0.070">
+    <link rel="stylesheet" href="hangul.css?v=0.070">
+    <link rel="stylesheet" href="imjin.css?v=0.070">
+    <link rel="stylesheet" href="seohee.css?v=0.070">
+    <link rel="stylesheet" href="salsu.css?v=0.070">
+    <link rel="stylesheet" href="hwaseong.css?v=0.070">
+    <link rel="stylesheet" href="daedong.css?v=0.070">
+    <link rel="stylesheet" href="march.css?v=0.070">
+    <link rel="stylesheet" href="dictionary.css?v=0.070">
+    <link rel="stylesheet" href="design.css?v=0.070">
+    <link rel="stylesheet" href="fx.css?v=0.070">
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen p-2 md:p-4 gap-4">
     <!-- 웅녀 미니게임 오버레이 -->
@@ -1032,6 +1044,28 @@
         </div>
     </div>
 
+    <!-- 책갈피 고르기와 확인 -->
+    <div id="bm-overlay" class="hidden fixed inset-0 bg-black/85 z-[12500] flex p-4 overflow-y-auto">
+        <div class="bg-stone-100 rounded-2xl shadow-2xl max-w-xl w-full p-5 m-auto text-stone-800 text-center space-y-3">
+            <div id="bm-pick" class="space-y-3">
+                <h2 class="text-2xl font-extrabold">📜 어느 책갈피를 쓸까요?</h2>
+                <div id="bm-list" class="space-y-2"></div>
+                <button type="button" onclick="closeBookmarks()" class="min-h-[48px] px-6 rounded-xl bg-stone-600 text-white font-bold">닫기</button>
+            </div>
+            <div id="bm-confirm" class="hidden space-y-3">
+                <h2 class="text-2xl font-extrabold">⚠️ 꼭 읽어 주세요</h2>
+                <p class="text-xl font-extrabold text-red-600 break-keep leading-relaxed">책갈피를 쓰면 이번 도전은<br>명예의 전당(태극기)에 이름을 올릴 수 없어요.</p>
+                <p class="break-keep"><b id="bm-era"></b> 책갈피는 복습 문제를 맞히든 틀리든 한 번 쓰면 사라져요.</p>
+                <label class="flex items-center gap-4 text-left min-h-[64px] px-4 py-3 rounded-xl border-4 border-red-500 bg-white font-bold text-lg break-keep cursor-pointer">
+                    <input type="checkbox" id="bm-agree" class="w-8 h-8 shrink-0" onchange="document.getElementById('bm-go').disabled = !this.checked">
+                    <span>이름을 올릴 수 없다는 것을 알았어요.</span>
+                </label>
+                <button type="button" id="bm-go" onclick="openCheckpointQuiz()" disabled class="w-full min-h-[56px] px-6 rounded-xl bg-amber-700 text-white text-xl font-bold disabled:opacity-40">복습 문제 풀기</button>
+                <button type="button" onclick="closeBookmarks()" class="min-h-[48px] px-6 rounded-xl bg-stone-600 text-white font-bold">처음부터 할래요</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 책갈피 복습 문제 -->
     <div id="quiz-overlay" class="hidden fixed inset-0 bg-black/85 z-[12500] flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-stone-100 rounded-2xl shadow-2xl max-w-xl w-full p-5 text-stone-800 text-center space-y-3">
@@ -1092,7 +1126,7 @@
                     1270년, 조정이 몽골과 화해하고 개경으로 돌아가자 <span class="font-bold text-yellow-200">삼별초</span>는 이에 반대해<br>
                     진도와 제주도로 옮겨 가며 계속 싸웠습니다.
                 </p>
-                <p class="text-base mb-6 text-sky-200">몽골군을 손가락으로 눌러 화살을 쏘아 성을 지키세요!</p>
+                <p class="text-base mb-6 text-sky-200">몽골군을 손가락으로 눌러 화살을 쏘며 끝까지 맞서 싸우세요!</p>
                 <button id="defense-start-btn" class="px-10 py-4 bg-amber-600 hover:bg-amber-500 rounded-full text-2xl font-bold border-4 border-amber-300">싸우러 가기 🏹</button>
             </div>
 
@@ -1104,7 +1138,7 @@
     </div>
 
     <script>
-        const VERSION = '0.069';
+        const VERSION = '0.070';
         document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('app-credit').textContent = `Created by gamtudyssam using AI · ${VERSION}`;
         });
@@ -3385,6 +3419,7 @@
         // 이야기 모드는 짧게: 22초에 총공격이 오고, 30초까지 성이 버티면 성공 (아케이드는 위 값 그대로)
         const DEFENSE_STORY_FINAL = 22;
         const DEFENSE_STORY_END = 30;
+        let defenseHeldHP = null;          // 총공격이 시작될 때 남은 성 HP (별 기준). null이면 아직 오기 전
         const defenseFinalAt = () => arcadeMode ? DEFENSE_FINAL_ATTACK : DEFENSE_STORY_FINAL;
 
         function startDefenseGame() {
@@ -3398,10 +3433,17 @@
             gameWindow.classList.remove('hidden');
             gameWindow.style.display = 'flex';
             // 지난 판의 흔적을 지운다
-            document.getElementById('defense-alert').classList.add('hidden');
+            const alertBox = document.getElementById('defense-alert');
+            alertBox.dataset.text = alertBox.dataset.text || alertBox.textContent;
+            alertBox.textContent = alertBox.dataset.text;   // 성이 무너질 때 바꾼 글을 되돌린다
+            alertBox.classList.add('hidden');
             document.getElementById('defense-timer').classList.add('hidden');
             gameArea.querySelectorAll('.defense-mongol, .defense-arrow').forEach(el => el.remove());
 
+            const castle = document.getElementById('defense-castle');
+            castle.getAnimations().forEach(a => a.cancel());
+            gameArea.onpointerdown = e => fireArrow(e, null);
+            defenseHeldHP = null;
             defenseCastleHP = 100;
             defenseScore = 0;
             defenseMongols = [];
@@ -3427,7 +3469,7 @@
                 if (t < 7) return { every: 1.3, hp: 2, travel: 6.5 };
                 if (t < 15) return { every: 0.9, hp: 2, travel: 5.5 };
                 if (t < DEFENSE_STORY_FINAL) return { every: 0.85, hp: 3, travel: 5 };
-                return { every: 0.8, hp: 3, travel: 4.5 };
+                return { every: 0.3, hp: 4, travel: 3.5 };
             }
             if (t < 12) return { every: 1.5, hp: 2, travel: 7 };
             if (t < 24) return { every: 1.0, hp: 2, travel: 6 };
@@ -3476,8 +3518,8 @@
             el.lastChild.textContent = mongol.hp;
             el.style.left = mongol.x + 'px';
             el.addEventListener('pointerdown', e => {
-                e.preventDefault();
-                damageMongol(mongol);
+                e.stopPropagation();
+                fireArrow(e, mongol);
             });
             defenseMongols.push(mongol);
             gameArea.appendChild(el);
@@ -3520,33 +3562,62 @@
             const tm = document.getElementById('defense-timer');
             tm.classList.remove('hidden');
             const fin = defenseTime >= DEFENSE_STORY_FINAL;
+            if (fin && defenseHeldHP === null) defenseHeldHP = defenseCastleHP;
+            // 총공격 때는 아무리 잘 쏘아도 성이 무너진다 (실제 삼별초도 끝내 진압되었다)
+            if (fin) damageCastle(defenseHeldHP / 6 * DEFENSE_TICK);
+            if (!defenseActive) return;
             document.getElementById('defense-timer-text').textContent = fin
-                ? `몽골의 총공격! ${Math.max(1, Math.ceil(DEFENSE_STORY_END - defenseTime))}초만 버텨요`
+                ? '몽골의 총공격! 끝까지 맞서 싸워요'
                 : `총공격까지 ${Math.max(1, Math.ceil(DEFENSE_STORY_FINAL - defenseTime))}초`;
             const bar = document.getElementById('defense-timer-bar');
-            bar.style.width = Math.min(100, defenseTime / DEFENSE_STORY_END * 100) + '%';
+            bar.style.width = Math.min(100, defenseTime / DEFENSE_STORY_FINAL * 100) + '%';
             bar.style.background = fin ? '#ef4444' : '';
-            if (defenseTime >= DEFENSE_STORY_END) endDefenseGame();
+            if (defenseTime >= DEFENSE_STORY_END) damageCastle(defenseCastleHP);
         }
 
-        function shootArrow(mongol) {
+        // 성 위 활 쏘는 병사의 활(그림 속 화살촉 위치)에서 누른 곳까지, 처음엔 눕고 끝에는 땅을 향해 꽂히는 포물선
+        function shootArrow(x, y, onHit) {
             const gameArea = document.getElementById('defense-game-area');
             const area = gameArea.getBoundingClientRect();
             const castle = document.getElementById('defense-castle').getBoundingClientRect();
-            const target = mongol.element.getBoundingClientRect();
+            const side = Math.min(castle.width, castle.height);   // 그림은 정사각형, 상자 아래 가운데에 맞춰진다
+            const sx = castle.left - area.left + (castle.width - side) / 2 + side * 0.766;
+            const sy = castle.bottom - area.top - side + side * 0.449;
+            const size = Math.max(110, Math.min(170, side * 0.42));
+            const ex = Math.max(sx + 30, x), ey = y;
+            const cy = ey > sy + 40 ? sy : Math.min(sy, ey) - 60;   // 높은 곳을 누르면 위로 솟았다가 떨어진다
+            const frames = [], N = 16;
+            for (let i = 0; i <= N; i++) {
+                const t = i / N, u = 1 - t;
+                const px = u * u * sx + 2 * u * t * ex + t * t * ex;
+                const py = u * u * sy + 2 * u * t * cy + t * t * ey;
+                const rot = Math.atan2(2 * u * (cy - sy) + 2 * t * (ey - cy), 2 * u * (ex - sx) + 0.001);
+                const tip = size * 0.328;   // 그림 가운데에서 화살촉까지
+                frames.push({ offset: t, transform: `translate(${px - tip * Math.cos(rot) - size / 2}px, ${py - tip * Math.sin(rot) - size / 2}px) rotate(${rot}rad)` });
+            }
             const arrow = document.createElement('img');
             arrow.src = 'arrow.webp';
-            arrow.className = 'defense-arrow absolute w-24 h-16 object-contain pointer-events-none z-10';
-            arrow.style.left = (castle.left - area.left + castle.width / 2) + 'px';
-            arrow.style.top = (target.top - area.top + target.height / 3) + 'px';
+            arrow.alt = '';
+            arrow.className = 'defense-arrow absolute pointer-events-none z-10';
+            arrow.style.cssText = `left:0;top:0;width:${size}px;height:${size}px;max-width:none;`;
             gameArea.appendChild(arrow);
-            arrow.animate([{ left: arrow.style.left }, { left: (target.left - area.left) + 'px' }], { duration: 150, fill: 'forwards' });
-            setTimeout(() => arrow.remove(), 160);
+            const dist = Math.hypot(ex - sx, ey - sy);
+            arrow.animate(frames, { duration: Math.max(300, Math.min(600, dist * 0.6)), fill: 'forwards' }).onfinish = () => {
+                onHit();
+                setTimeout(() => arrow.remove(), 250);
+            };
+        }
+
+        // 누른 곳으로 화살을 쏜다. 몽골군을 눌렀으면 화살이 닿을 때 맞는다
+        function fireArrow(e, mongol) {
+            e.preventDefault();
+            if (!defenseActive) return;
+            const area = document.getElementById('defense-game-area').getBoundingClientRect();
+            shootArrow(e.clientX - area.left, e.clientY - area.top, () => { if (mongol) damageMongol(mongol); });
         }
 
         function damageMongol(mongol) {
             if (!defenseActive || !defenseMongols.includes(mongol)) return;
-            shootArrow(mongol);
             mongol.hp--;
             mongol.element.lastChild.textContent = mongol.hp;
             const [fxx, fxy] = fxCenter(mongol.element);
@@ -3597,8 +3668,30 @@
                 return;
             }
 
-            // 총공격이 오기까지 버티면 성공, 그 전에 성이 무너지면 BAD END
-            oldGameEnd('defense_game', defenseCastleHP > 0, `물리친 몽골군 <b>${defenseScore}</b>명`, defenseCastleHP >= 70 ? 3 : (defenseCastleHP >= 35 ? 2 : 1));
+            // 총공격이 오기까지 버티면 성공(성은 결국 무너진다), 그 전에 무너지면 BAD END
+            const held = defenseTime >= DEFENSE_STORY_FINAL;
+            const hp = defenseHeldHP === null ? defenseCastleHP : defenseHeldHP;
+            const done = () => oldGameEnd('defense_game', held, `물리친 몽골군 <b>${defenseScore}</b>명`, hp >= 70 ? 3 : (hp >= 35 ? 2 : 1));
+            if (!held) return done();
+            collapseCastle(done);
+        }
+
+        function collapseCastle(done) {
+            const castle = document.getElementById('defense-castle');
+            const alertBox = document.getElementById('defense-alert');
+            alertBox.textContent = '성이 무너진다!';
+            alertBox.classList.remove('hidden');
+            document.getElementById('defense-timer').classList.add('hidden');
+            FX('sound', 'impact');
+            const [x, y] = fxCenter(castle);
+            [0, 450, 900].forEach(ms => setTimeout(() => FX('burst', x, y + 60, { n: 16, dist: 130, size: 14, color: ['#a8a29e', '#78716c', '#d6d3d1'] }), ms));
+            castle.animate([
+                { transform: 'none' },
+                { transform: 'translate(-10px, 4px) rotate(-3deg)', offset: 0.15 },
+                { transform: 'translate(9px, 8px) rotate(2deg)', offset: 0.3 },
+                { transform: 'translate(-8px, 18px) rotate(-4deg)', offset: 0.45 },
+                { transform: 'translate(-20px, 45%) rotate(-11deg)', filter: 'brightness(0.45)' }
+            ], { duration: 1600, easing: 'ease-in', fill: 'forwards' }).onfinish = done;
         }
 
         function startMinigame(gameType, nextScene) {
@@ -4463,10 +4556,10 @@
             const offsetW = hgCellW * 1.25;
             const offsetH = hgCellH * 1.25;
             
-            // 가장자리에서도 캐릭터가 화면 밖으로 잘리지 않게 그림만 안쪽으로 당긴다
-            const area = player.parentElement;
-            const x = Math.max(0, Math.min(area.clientWidth - hgCellW * 3.5, hgPlayer.c * hgCellW - offsetW));
-            const y = Math.max(0, Math.min(area.clientHeight - hgCellH * 3.5, hgPlayer.r * hgCellH - offsetH));
+            // 가장자리에서도 캐릭터가 놀이판(그림) 밖으로 나가 보이지 않게 그림만 안쪽으로 당긴다
+            const left = HG_SQ_START_C * hgCellW, top = HG_SQ_START_R * hgCellH;
+            const x = Math.max(left, Math.min(left + (HG_SIDE - 3.5) * hgCellW, hgPlayer.c * hgCellW - offsetW));
+            const y = Math.max(top, Math.min(top + (HG_SIDE - 3.5) * hgCellH, hgPlayer.r * hgCellH - offsetH));
             
             player.style.left = `${x}px`;
             player.style.top = `${y}px`;
@@ -5258,18 +5351,32 @@
             renderScene('start');
         }
 
-        // --- 조선 시작 책갈피 ---
-        // 처음부터 조선까지 오면 1개를 얻고, 한 번 쓰면 사라진다. 쓰려면 앞 시대 사건 3개를 순서대로 맞혀야 한다.
-        // 책갈피를 쓴 도전은 명예의 전당 등록 횟수에 들어가지 않는다.
-        const CHECKPOINT_KEY = 'korean_history_checkpoint_joseon';
-        const CHECKPOINT_SCENE = 'joseon_wihwado';
-        const CHECKPOINT_TURN = 17;   // 조선 앞까지의 정사 장면 수
+        // --- 시대 책갈피 ---
+        // 새 시대에 들어설 때마다 그 시대 책갈피를 1개 얻는다. 한 번 쓰면 사라진다.
+        // 쓰려면 "태극기에 이름을 올릴 수 없다"에 체크하고, 앞 시대 사건 3개를 순서대로 맞혀야 한다.
+        const BOOKMARK_KEY = 'korean_history_bookmarks';
+        const OLD_CHECKPOINT_KEY = 'korean_history_checkpoint_joseon';
+        // before: 이 해보다 앞선 사건만 복습 문제로 낸다
+        const BOOKMARK_ERAS = [
+            { era: 'samguk', name: '삼국 시대', scene: 'jumong_chase', before: -37 },
+            { era: 'nambuk', name: '남북국 시대', scene: 'shilla_unification', before: 676 },
+            { era: 'goryeo', name: '고려', scene: 'goryeo_wanggeon', before: 918 },
+            { era: 'joseon1', name: '조선 전기', scene: 'joseon_wihwado', before: 1388 },
+            { era: 'joseon2', name: '조선 후기', scene: 'joseon_yeongjo', before: 1724 },
+            { era: 'gaehang', name: '개항기', scene: 'modern_daewon', before: 1863 },
+            { era: 'ilje', name: '일제 강점기', scene: 'colonial_an', before: 1909 }
+        ];
         let runUsedCheckpoint = false;
+        let runEra = 'gojoseon';      // 지금 도전이 마지막으로 들어선 시대
+        let bookmarkChosen = null;
         let quizCards = null;         // 답하기 전에는 같은 문제를 다시 보여 준다
+        const quizCache = {};         // 시대별로 기억해 닫았다 다시 열어도 문제가 바뀌지 않게
         let quizPicked = [];
 
         const QUIZ_EVENTS = [
             { year: -2333, label: '단군왕검이 고조선을 세움', when: '기원전 2333년' },
+            { year: -194, label: '위만이 고조선의 왕이 됨', when: '기원전 194년' },
+            { year: -108, label: '고조선이 한나라의 공격으로 멸망함', when: '기원전 108년' },
             { year: -37, label: '주몽이 고구려를 세움', when: '기원전 37년' },
             { year: 370, label: '백제 근초고왕의 전성기', when: '4세기' },
             { year: 400, label: '광개토대왕이 영토를 크게 넓힘', when: '4세기 말~5세기 초' },
@@ -5281,31 +5388,87 @@
             { year: 1019, label: '강감찬의 귀주 대첩', when: '1019년' },
             { year: 1107, label: '윤관이 별무반으로 여진을 정벌함', when: '1107년' },
             { year: 1270, label: '삼별초의 항쟁', when: '1270년' },
-            { year: 1356, label: '공민왕의 개혁', when: '1356년' }
+            { year: 1356, label: '공민왕의 개혁', when: '1356년' },
+            { year: 1446, label: '세종대왕이 훈민정음을 반포함', when: '1446년' },
+            { year: 1592, label: '임진왜란이 일어남', when: '1592년' },
+            { year: 1636, label: '병자호란이 일어남', when: '1636년' },
+            { year: 1750, label: '영조가 균역법을 실시함', when: '1750년' },
+            { year: 1796, label: '정조가 수원 화성을 완성함', when: '1796년' },
+            { year: 1866, label: '프랑스가 강화도에 쳐들어옴(병인양요)', when: '1866년' },
+            { year: 1876, label: '강화도 조약을 맺음', when: '1876년' },
+            { year: 1894, label: '동학 농민 운동이 일어남', when: '1894년' },
+            { year: 1905, label: '을사늑약을 강제로 맺음', when: '1905년' }
         ];
 
-        function hasCheckpoint() {
-            try { return localStorage.getItem(CHECKPOINT_KEY) === '1'; } catch (e) { return false; }
+        // 저장이 막힌 기기에서도 이번 접속 동안은 책갈피가 유지되게 메모리에도 둔다
+        let bookmarkMemory = null;
+        function bookmarks() {
+            if (bookmarkMemory) return bookmarkMemory;
+            let held = {};
+            try {
+                held = JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '{}') || {};
+                if (localStorage.getItem(OLD_CHECKPOINT_KEY) === '1') held.joseon1 = 17;   // 예전 조선 책갈피
+                localStorage.removeItem(OLD_CHECKPOINT_KEY);
+                localStorage.setItem(BOOKMARK_KEY, JSON.stringify(held));
+            } catch (e) {}
+            return (bookmarkMemory = held);
         }
-        function setCheckpoint(on) {
-            try { on ? localStorage.setItem(CHECKPOINT_KEY, '1') : localStorage.removeItem(CHECKPOINT_KEY); } catch (e) {}
+        function setBookmark(era, turn) {   // turn이 null이면 지운다. 값은 그 시대 앞까지의 장면 수
+            const held = bookmarks();
+            if (turn === null) delete held[era]; else held[era] = turn;
+            try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(held)); } catch (e) {}
         }
 
         function addCheckpointButton(choicesDiv) {
             const btn = document.createElement('button');
             btn.id = 'checkpoint-btn';
             btn.className = 'w-full py-4 px-6 rounded-lg font-bold text-lg text-left btn-card btn-special break-keep min-h-[64px]';
-            btn.textContent = '📜 조선 시작 책갈피 쓰기 (한 번만 · 복습 문제를 맞혀야 해요)';
-            btn.addEventListener('click', openCheckpointQuiz);
+            btn.textContent = `📜 책갈피로 이어 하기 (${Object.keys(bookmarks()).length}개)`;
+            btn.addEventListener('click', openBookmarks);
             choicesDiv.appendChild(btn);
         }
 
+        function openBookmarks() {
+            const list = document.getElementById('bm-list');
+            list.innerHTML = '';
+            BOOKMARK_ERAS.filter(b => b.era in bookmarks()).forEach(b => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full min-h-[56px] px-4 py-3 rounded-xl border-2 border-amber-600 bg-amber-50 text-lg font-bold break-keep';
+                btn.textContent = `📜 ${b.name}부터 이어 하기`;
+                btn.addEventListener('click', () => chooseBookmark(b));
+                list.appendChild(btn);
+            });
+            bookmarkChosen = null;
+            document.getElementById('bm-pick').classList.remove('hidden');
+            document.getElementById('bm-confirm').classList.add('hidden');
+            document.getElementById('bm-overlay').classList.remove('hidden');
+        }
+
+        function chooseBookmark(b) {
+            bookmarkChosen = b;
+            document.getElementById('bm-era').textContent = b.name;
+            document.getElementById('bm-agree').checked = false;
+            document.getElementById('bm-go').disabled = true;
+            document.getElementById('bm-pick').classList.add('hidden');
+            document.getElementById('bm-confirm').classList.remove('hidden');
+        }
+
+        function closeBookmarks() {
+            document.getElementById('bm-overlay').classList.add('hidden');
+        }
+
         function openCheckpointQuiz() {
-            if (!quizCards) {
-                // 시대를 셋으로 나눠 하나씩 뽑아, 너무 가까운 사건끼리 나오지 않게 한다
-                const pick = (from, to) => QUIZ_EVENTS[from + Math.floor(Math.random() * (to - from))];
-                quizCards = shuffleArray([pick(0, 4), pick(4, 8), pick(8, 13)]);
+            const b = bookmarkChosen;
+            if (!b || !document.getElementById('bm-agree').checked) return;
+            closeBookmarks();
+            if (!quizCache[b.era]) {
+                // 앞선 사건을 셋으로 나눠 하나씩 뽑아, 너무 가까운 사건끼리 나오지 않게 한다
+                const past = QUIZ_EVENTS.filter(e => e.year < b.before);
+                const cut = i => Math.floor(past.length * i / 3);
+                quizCache[b.era] = shuffleArray([0, 1, 2].map(i => past[cut(i) + Math.floor(Math.random() * (cut(i + 1) - cut(i)))]));
             }
+            quizCards = quizCache[b.era];
             quizPicked = [];
             document.getElementById('quiz-result').textContent = '';
             document.getElementById('quiz-restart').classList.add('hidden');
@@ -5341,14 +5504,18 @@
 
         function checkQuiz() {
             const correct = quizPicked.every((c, i) => i === 0 || quizPicked[i - 1].year < c.year);
-            setCheckpoint(false);   // 맞든 틀리든 책갈피는 한 번만
+            const b = bookmarkChosen;
+            const turn = bookmarks()[b.era] || 0;
+            setBookmark(b.era, null);   // 맞든 틀리든 책갈피는 한 번만
+            delete quizCache[b.era];
             if (correct) {
                 quizCards = null;
                 closeCheckpointQuiz();
                 runUsedCheckpoint = true;
-                turnCount = CHECKPOINT_TURN;
-                showToast('📜 정답! 조선 시작부터 이어 갑니다.');
-                renderScene(CHECKPOINT_SCENE);
+                runEra = b.era;          // 쓴 책갈피가 곧바로 다시 생기지 않게
+                turnCount = turn;
+                showToast(`📜 정답! ${b.name}부터 이어 갑니다.`);
+                renderScene(b.scene);
                 return;
             }
             renderQuizCards(true);
@@ -5374,10 +5541,15 @@
             if (sceneId === 'start') {
                 turnCount = 0;
                 runUsedCheckpoint = false;
+                runEra = 'gojoseon';
             }
-            if (sceneId === CHECKPOINT_SCENE && !runUsedCheckpoint && !hasCheckpoint()) {
-                setCheckpoint(true);
-                showToast('📜 조선 시작 책갈피를 얻었어요!');
+            const reached = BOOKMARK_ERAS.find(b => b.scene === sceneId);
+            if (reached && runEra !== reached.era) {
+                runEra = reached.era;
+                if (!(reached.era in bookmarks())) {
+                    setBookmark(reached.era, turnCount);
+                    showToast(`📜 ${reached.name} 책갈피를 얻었어요!`);
+                }
             }
             // 진엔딩 체크 및 해금
             if (sceneId === 'liberation_day') {
@@ -5386,7 +5558,7 @@
                 if (!runUsedCheckpoint) {
                     const trueEndingCount = parseInt(localStorage.getItem('korean_history_true_ending_count') || '0');
                     localStorage.setItem('korean_history_true_ending_count', (trueEndingCount + 1).toString());
-                    setCheckpoint(false);
+                    BOOKMARK_ERAS.forEach(b => setBookmark(b.era, null));   // 광복까지 가면 책갈피는 비운다
                 }
             }
             // 미니게임 버튼 노출 여부 체크
@@ -5511,7 +5683,7 @@
                 choicesDiv.appendChild(btn);
             });
 
-            if (sceneId === 'start' && hasCheckpoint()) addCheckpointButton(choicesDiv);
+            if (sceneId === 'start' && Object.keys(bookmarks()).length) addCheckpointButton(choicesDiv);
             if (sceneId === 'liberation_day' && runUsedCheckpoint) {
                 document.getElementById('scene-desc').insertAdjacentHTML('beforeend',
                     '<br><br><b>책갈피를 쓴 도전은 태극기에 이름을 올릴 수 없어요. 처음부터 광복까지 도전해 보세요!</b>');
@@ -5570,18 +5742,19 @@
         <div id="intro-hint">계속하려면 아무 조작이나 하세요</div>
         <div id="intro-confirm" role="dialog" aria-modal="true"><div class="box"><p>건너뛰시겠습니까?</p><div class="row"><button class="go" type="button">건너뛰기</button><button class="back" type="button">계속 보기</button></div></div></div>
     </div>
-    <script src="extras.js?v=0.069"></script>
-    <script src="oldgames.js?v=0.069"></script>
-    <script src="fx.js?v=0.069"></script>
-    <script src="minikit.js?v=0.069"></script>
-    <script src="hangul.js?v=0.069"></script>
-    <script src="imjin.js?v=0.069"></script>
-    <script src="seohee.js?v=0.069"></script>
-    <script src="salsu.js?v=0.069"></script>
-    <script src="hwaseong.js?v=0.069"></script>
-    <script src="daedong.js?v=0.069"></script>
-    <script src="march.js?v=0.069"></script>
-    <script src="dictionary.js?v=0.069"></script>
-    <script src="intro.js?v=0.069"></script>
+    <script src="extras.js?v=0.070"></script>
+    <script src="oldgames.js?v=0.070"></script>
+    <script src="fx.js?v=0.070"></script>
+    <script src="minikit.js?v=0.070"></script>
+    <script src="hangul.js?v=0.070"></script>
+    <script src="imjin.js?v=0.070"></script>
+    <script src="seohee.js?v=0.070"></script>
+    <script src="salsu.js?v=0.070"></script>
+    <script src="hwaseong.js?v=0.070"></script>
+    <script src="daedong.js?v=0.070"></script>
+    <script src="march.js?v=0.070"></script>
+    <script src="dictionary.js?v=0.070"></script>
+    <script src="minimusic.js?v=0.070"></script>
+    <script src="intro.js?v=0.070"></script>
 </body>
 </html>
