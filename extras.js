@@ -29,8 +29,8 @@
     let fxOn = load('korean_history_fx', 'on') !== 'off';
 
     // ---------- 소리 ----------
-    const SFX = ['select', 'success', 'crisis', 'fail', 'win', 'card', 'boom', 'impact', 'slam', 'cardput', 'clash', 'creak', 'paper'];
-    const SFX_VOL = { select: 0.5, success: 0.55, crisis: 0.6, fail: 0.5, win: 0.55, card: 0.6, boom: 0.45, impact: 0.6, slam: 0.6, cardput: 0.5, clash: 0.6, creak: 0.35, paper: 0.9 };
+    const SFX = ['select', 'success', 'crisis', 'fail', 'win', 'card', 'boom', 'impact', 'slam', 'cardput', 'clash', 'creak', 'paper', 'munch'];
+    const SFX_VOL = { select: 0.5, success: 0.55, crisis: 0.6, fail: 0.5, win: 0.55, card: 0.6, boom: 0.45, impact: 0.6, slam: 0.6, cardput: 0.5, clash: 0.6, creak: 0.35, paper: 0.9, munch: 0.9 };
     let ac = null, sfxGain, bgmGain, bgmTimer = null, nextTime = 0, step = 0, era = 'gojoseon';
     const buffers = {};
 
@@ -111,20 +111,6 @@
             o.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + 0.14);
             return;
         }
-        if (name === 'munch') {   // 아삭아삭 두 입 + 맛있다는 듯 올라가는 소리
-            [0, 0.11].forEach((dt, i) => {
-                const len = Math.floor(ac.sampleRate * 0.07), nb = ac.createBuffer(1, len, ac.sampleRate), d = nb.getChannelData(0);
-                for (let k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 2);
-                const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
-                src.buffer = nb; bp.type = 'bandpass'; bp.frequency.value = 1800 + i * 500; bp.Q.value = 0.9; g.gain.value = 0.9;
-                src.connect(bp); bp.connect(g); g.connect(sfxGain); src.start(t + dt);
-            });
-            const o = ac.createOscillator(), og = ac.createGain();
-            o.type = 'sine'; o.frequency.setValueAtTime(520, t + 0.2); o.frequency.exponentialRampToValueAtTime(780, t + 0.36);
-            og.gain.setValueAtTime(0.0001, t + 0.2); og.gain.exponentialRampToValueAtTime(0.16, t + 0.24); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-            o.connect(og); og.connect(sfxGain); o.start(t + 0.2); o.stop(t + 0.42);
-            return;
-        }
         const n = Math.floor(ac.sampleRate * 0.28), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
         for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
         const src = ac.createBufferSource(), hp = ac.createBiquadFilter(), g = ac.createGain();
@@ -135,13 +121,18 @@
         og.gain.setValueAtTime(0.5, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
         o.connect(og); og.connect(sfxGain); o.start(t); o.stop(t + 0.2);
     }
+    let lastMunch = null;
     function play(name) {
-        if (soundOn && ac && (name === 'shot' || name === 'tick' || name === 'munch')) { synth(name); return; }
+        if (soundOn && ac && (name === 'shot' || name === 'tick')) { synth(name); return; }
         if (!soundOn || !ac || !buffers[name]) return;
         const src = ac.createBufferSource(), g = ac.createGain();
         g.gain.value = SFX_VOL[name];
         src.buffer = buffers[name];
         src.connect(g); g.connect(sfxGain);
+        if (name === 'munch') {   // 빨리 연달아 먹으면 앞 소리를 끊어 '냠냠'이 겹치지 않게
+            if (lastMunch) try { lastMunch.stop(); } catch (e) {}
+            lastMunch = src;
+        }
         src.start();
     }
 

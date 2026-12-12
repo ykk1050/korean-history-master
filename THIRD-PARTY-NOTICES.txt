@@ -190,3 +190,6 @@ Generated with Suno (https://suno.com) AI by the project author while subscribed
 
 Intro video (media/intro.mp4)
 Generated with Google Vids (AI) from the project author's own game illustrations as references; the title lettering was touched up in editing. Re-encoded to 720p H.264.
+
+Pickup sound: sounds/munch.mp3
+Synthesized by code for this game (no third-party material).
